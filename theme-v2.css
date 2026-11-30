@@ -1,0 +1,360 @@
+/* KLB STORE — тема v2 «тёмная, синяя». Подключается ПОСЛЕ styles.css и переопределяет оформление.
+   Логика сайта не затрагивается. Откат: уберите theme-v2.css из index.html. */
+:root{
+  --bg:#101119;--bg2:#161824;--card:#1a1c2a;--card2:#222538;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);
+  --text:#fff;--muted:#8d93ad;--blue:#3d63ff;--blue2:#5b86ff;--cy:#35d3ff;--green:#3ddc84;--red:#ff4d6d;--amber:#ffb84d;
+  --grad:linear-gradient(135deg,#5b86ff 0%,#3d3fe0 100%);
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;color:var(--text);background:radial-gradient(900px 480px at 50% -120px,rgba(61,99,255,.22),transparent 70%),var(--bg)}
+.glow{display:none}
+::selection{background:var(--blue);color:#fff}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+main{max-width:1240px}
+
+/* ---------- Шапка ---------- */
+.topbar{position:sticky;top:0;z-index:40;max-width:none;width:100%;height:68px;margin:0;padding:0 max(18px,calc((100vw - 1184px)/2));background:rgba(16,17,25,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.brand-mark{width:40px;height:40px;flex:none;filter:drop-shadow(0 6px 16px rgba(61,99,255,.55))}
+.brand-name{font-family:inherit;font-weight:900;font-size:21px;letter-spacing:-.02em;color:#fff}
+.brand-name span{margin-left:5px;color:var(--blue2)}
+.main-nav{gap:4px}
+.main-nav a{padding:9px 16px;border-radius:12px;font-size:14px;font-weight:600;color:#aeb3cb;transition:background .2s,color .2s}
+.main-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.main-nav .nav-active{background:rgba(61,99,255,.2);color:#fff}
+.main-nav .telegram-channel-link{color:var(--cy)}
+.top-actions{gap:8px}
+.favorite-head,.chats-head,.balance-head,.login-btn{height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:#fff;font-family:inherit;transition:background .2s,border-color .2s,transform .15s}
+.favorite-head{width:44px;font-size:21px}
+.favorite-head span{color:var(--cy);font-weight:800}
+.favorite-head:hover,.chats-head:hover,.balance-head:hover{border-color:rgba(91,134,255,.6);background:#2a2e47}
+.chats-head{padding:0 16px;font-size:14px;font-weight:700}
+.balance-head{padding:5px 14px;border-color:rgba(61,220,132,.35);background:rgba(61,220,132,.08)}
+.balance-head span{color:#8fcfa9;font-size:10px}
+.balance-head b{color:var(--green);font-size:15px;font-weight:800}
+.login-btn{padding:0 20px;border:0;background:var(--blue);font-size:14px;font-weight:800}
+.login-btn:hover{background:#4d72ff;transform:translateY(-1px)}
+.login-btn span{opacity:.85}
+.user-avatar{background:var(--grad);width:30px;height:30px;font-size:13px}
+
+/* ---------- Верх главной: поиск + баннер ---------- */
+.hero2{padding:26px 0 8px}
+.hero-search{display:flex;align-items:center;gap:10px;height:58px;padding:6px 6px 6px 18px;margin:0 0 18px;border-radius:18px;background:var(--card2);border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.hero-search:focus-within{border-color:rgba(91,134,255,.7);box-shadow:0 0 0 4px rgba(61,99,255,.16)}
+.hs-ico{font-size:22px;color:var(--muted)}
+.hero-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:16px}
+.hero-search input::placeholder{color:#7f86a3}
+.hero-search button{height:100%;padding:0 26px;border:0;border-radius:13px;background:var(--blue);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:background .2s}
+.hero-search button:hover{background:#4d72ff}
+.promo{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:300px;padding:40px 48px;border-radius:30px;border:1px solid rgba(91,134,255,.3);background:radial-gradient(520px 320px at 88% 50%,rgba(53,211,255,.28),transparent 65%),radial-gradient(600px 400px at 0 0,rgba(91,134,255,.45),transparent 65%),linear-gradient(135deg,#1c2678,#15174a 65%,#101340)}
+.promo::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.4px);background-size:20px 20px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000);pointer-events:none}
+.promo-text{position:relative;max-width:560px}
+.promo-badge{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:11px;font-weight:800;letter-spacing:.14em;color:#dfe6ff}
+.promo h1{margin:16px 0 12px;font-family:inherit;font-weight:900;font-size:clamp(30px,4.2vw,52px);line-height:1.03;letter-spacing:-.035em;color:#fff}
+.promo p{margin:0 0 22px;font-size:16px;line-height:1.55;color:#c3cbf0}
+.promo-actions{display:flex;flex-wrap:wrap;gap:10px}
+.promo-btn{height:48px;padding:0 24px;border:0;border-radius:14px;background:#fff;color:#15174a;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.promo-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.promo-btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.promo-art{position:relative;flex:none;width:300px;height:240px}
+.promo-mark{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;transform:rotate(-8deg);filter:drop-shadow(0 26px 44px rgba(61,99,255,.7));animation:klbFloat 6s ease-in-out infinite}
+@keyframes klbFloat{50%{transform:rotate(-8deg) translateY(-12px)}}
+.promo-chip{position:absolute;padding:9px 14px;border-radius:14px;background:rgba(16,17,25,.72);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:800;white-space:nowrap}
+.promo-chip.c1{left:-30px;bottom:18px;color:var(--green)}
+.promo-chip.c2{right:-6px;top:10px;color:var(--amber)}
+
+/* ---------- Заголовки ---------- */
+.overline{display:inline-flex;padding:5px 11px;border-radius:999px;background:rgba(61,99,255,.16);color:#a9bcff;font-size:11px;font-weight:800;letter-spacing:.12em}
+.section-title,.catalog-header{align-items:flex-end;margin-bottom:18px}
+.section-title h2,.catalog-header h2,.category-hero-card h2{font-family:inherit;font-weight:900;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.03em;margin:8px 0 2px;color:#fff}
+.subtle,.catalog-result-count{color:var(--muted);font-size:13px}
+.category-area{padding:30px 0 10px}
+.catalog{padding-top:26px}
+
+/* ---------- Категории: плитки-иконки ---------- */
+.category-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:20px 14px}
+.category{--c1:61,99,255;--c2:30,40,160;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;border:0;background:none;color:#fff;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;min-height:0}
+.category::after{display:none}
+.category .cat-icon{flex:none;width:92px;height:92px;border-radius:26px;border:0;display:grid;place-items:center;background:linear-gradient(145deg,rgb(var(--c1)),rgb(var(--c2)));color:#fff;font-family:inherit;font-weight:900;font-size:36px;box-shadow:0 14px 30px rgba(var(--c1),.32),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .22s,box-shadow .22s}
+.category:hover .cat-icon{transform:translateY(-5px) scale(1.04);box-shadow:0 20px 40px rgba(var(--c1),.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.category-copy{min-width:0}
+.category-copy b{display:block;font-size:14px;font-weight:700;color:#e8ebff}
+.category-copy small{display:none}
+.category.active .cat-icon{box-shadow:0 0 0 3px var(--bg),0 0 0 6px rgb(var(--c1)),0 18px 40px rgba(var(--c1),.5)}
+.category.active .category-copy b{color:var(--blue2)}
+[data-root-category=all]{--c1:61,99,255;--c2:99,52,230}
+[data-root-category=fortnite]{--c1:98,56,240;--c2:36,20,150}
+[data-root-category=steam]{--c1:23,120,190;--c2:14,40,100}
+[data-root-category=roblox]{--c1:226,56,56;--c2:150,30,40}
+[data-root-category=claude]{--c1:217,119,87;--c2:164,72,46}
+[data-root-category=gta6]{--c1:236,72,153;--c2:112,56,214}
+[data-root-category=playstation]{--c1:36,94,230;--c2:20,40,130}
+[data-root-category=chatgpt]{--c1:20,170,130;--c2:10,100,80}
+[data-root-category=telegram]{--c1:48,170,235;--c2:30,100,200}
+[data-root-category=brawl-stars]{--c1:250,190,20;--c2:230,100,20}
+[data-root-category=tiktok]{--c1:40,40,52;--c2:10,10,16}
+[data-root-category=other]{--c1:110,120,150;--c2:60,68,92}
+
+.category-context{margin-bottom:20px}
+.category-back{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:#dfe3fa;font:inherit;font-weight:700;cursor:pointer}
+.category-back:hover{border-color:rgba(91,134,255,.6)}
+.category-hero-card{display:flex;align-items:center;gap:16px;margin-top:14px;padding:18px 20px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.category-hero-mark{flex:0 0 64px;width:64px;height:64px;border:0;border-radius:18px;background:var(--grad);color:#fff;font-weight:900;font-size:26px;font-family:inherit;display:grid;place-items:center}
+.subcategory-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.subcategory-tab{padding:10px 18px;border-radius:999px;border:0;background:var(--card2);color:#c7cce6;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+.subcategory-tab:hover{background:#2c3150;color:#fff}
+.subcategory-tab.active{background:var(--blue);color:#fff}
+
+/* ---------- Поиск/сортировка ---------- */
+.catalog-controls{gap:10px;flex-wrap:wrap}
+.search-box{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--muted)}
+.search-box:focus-within{border-color:rgba(91,134,255,.7)}
+.search-box input{width:200px;font-size:14px;font-family:inherit;color:#fff}
+.search-box input::placeholder{color:#7f86a3}
+.catalog-controls select{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#e1e5fa;font:inherit;font-size:14px;font-weight:600}
+.catalog-controls select option{background:#1a1c2a;color:#fff}
+
+/* ---------- Карточки товаров ---------- */
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 18px}
+.product-card{position:relative;display:flex;flex-direction:column;border:0;border-radius:0;background:none;overflow:visible;box-shadow:none;transition:transform .22s}
+.product-card:hover{transform:translateY(-4px);box-shadow:none;border:0}
+.product-image{position:relative;height:auto;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;border-radius:20px;background:linear-gradient(135deg,#27306b,#14172e)}
+.product-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0!important;transition:transform .5s}
+.product-card:hover .product-image img{transform:scale(1.06)}
+.placeholder-symbol{font-size:54px;font-weight:900;color:#aabdff;text-shadow:0 8px 28px rgba(61,99,255,.7)}
+.product-label,.product-promotion-badge,.product-store-badge{position:absolute;top:10px;left:10px;z-index:2;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.06em}
+.product-label{background:rgba(16,17,25,.72);color:#dfe6ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.product-promotion-badge{background:linear-gradient(110deg,#ff8a3d,#ff4d6d);border:0;color:#fff}
+.product-store-badge{background:rgba(53,211,255,.2);border:1px solid rgba(53,211,255,.6);color:#b4f0ff}
+.product-info{display:flex;flex-direction:column;flex:1;gap:6px;padding:12px 2px 0}
+.product-card-category{align-self:flex-start;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;background:none;padding:0}
+.product-bottom{display:flex;align-items:center;gap:10px;order:-1;padding:0}
+.price{margin-right:auto;font-size:22px;font-weight:900;letter-spacing:-.02em;color:#fff;font-family:inherit;white-space:nowrap}
+.product-info h3{margin:0;font-size:16px;line-height:1.3;font-weight:700;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;order:0}
+.product-info p{margin:0;font-size:13px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;order:1}
+.product-card-category{order:2}
+.product-seller{order:3;font-size:12.5px;font-weight:600;color:#aeb4d0}
+.product-rating-line{order:4;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.product-rating-line span{color:var(--blue2);font-weight:800;font-size:13px}
+.buy-button{height:38px;padding:0 18px;border:0;border-radius:11px;background:var(--blue);color:#fff;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:background .2s,transform .15s}
+.buy-button:hover{background:#4d72ff;transform:translateY(-1px)}
+.heart-button{width:38px;height:38px;border-radius:11px;border:0;background:var(--card2);color:#cfd4ee;font-size:19px;cursor:pointer;transition:background .2s,color .2s}
+.heart-button:hover{background:rgba(255,77,109,.2);color:#ff7a93}
+.heart-button.is-favorite,.heart-button.active{background:rgba(255,77,109,.2);color:var(--red)}
+.empty-state{padding:56px 20px;border-radius:22px;border:1px dashed var(--line2);background:rgba(255,255,255,.02);color:var(--muted);font-size:16px}
+
+/* ---------- Стань продавцом ---------- */
+.seller-section{padding:36px 0 70px}
+.seller-panel{position:relative;overflow:hidden;border-radius:30px;border:1px solid rgba(91,134,255,.3);background:radial-gradient(520px 320px at 88% 50%,rgba(53,211,255,.2),transparent 65%),linear-gradient(135deg,#1c2678,#13153f 70%)}
+.seller-text h2{font-family:inherit;font-weight:900;font-size:clamp(28px,3.6vw,46px);line-height:1.05;letter-spacing:-.035em;color:#fff}
+.seller-text h2 span{color:var(--blue2)}
+.seller-text p{color:#c3cbf0;font-size:16px}
+.secondary-cta{height:50px;padding:0 26px;border-radius:14px;border:0;background:#fff;color:#15174a;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.secondary-cta:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.seller-art .seller-orbit{border-color:rgba(255,255,255,.18)}
+.seller-art .seller-monogram{width:160px;height:160px;display:block;background:none;border:0;box-shadow:none;filter:drop-shadow(0 24px 40px rgba(61,99,255,.65));transform:rotate(-8deg)}
+.seller-stamp{border:1px solid var(--line2);background:rgba(16,17,25,.6);color:#dfe6ff;font-weight:800;border-radius:12px}
+
+footer{max-width:none;border-top:1px solid var(--line);color:var(--muted);padding-left:max(18px,calc((100vw - 1184px)/2));padding-right:max(18px,calc((100vw - 1184px)/2))}
+.footer-brand .brand-mark{width:32px;height:32px}
+.footer-brand .brand-name{font-size:17px}
+.footer-telegram-link{color:var(--cy);font-weight:700;text-decoration:none}
+.toast{border-radius:14px;background:#222538;border:1px solid var(--line2);color:#fff;font-size:14px;font-weight:600;padding:13px 20px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+
+/* ---------- Нижнее меню ---------- */
+.tabbar{display:none}
+
+/* ---------- Окна аккаунта ---------- */
+.modal-backdrop{background:rgba(6,7,14,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.app-modal{border-radius:26px;border:1px solid var(--line2);background:var(--card);color:var(--text);box-shadow:0 40px 100px rgba(0,0,0,.7)}
+.app-modal h2,.app-modal h3{font-weight:900;letter-spacing:-.02em;color:#fff}
+.modal-x{border-radius:12px;border:0;background:var(--card2);color:#fff;transition:background .2s}
+.modal-x:hover{background:rgba(255,77,109,.3)}
+.app-modal label{color:#b5bad4;font-weight:600}
+.app-modal input,.app-modal textarea,.app-modal select{border-radius:13px;border:1px solid var(--line);background:#12131c;color:#fff;font-family:inherit}
+.app-modal input:focus,.app-modal textarea:focus,.app-modal select:focus{border-color:rgba(91,134,255,.8);box-shadow:0 0 0 3px rgba(61,99,255,.18);outline:0}
+.app-modal input::placeholder,.app-modal textarea::placeholder{color:#767d9a}
+.primary-action{border:0;border-radius:13px;background:var(--blue);color:#fff;font-family:inherit;font-weight:800;box-shadow:none;transition:background .2s,transform .15s}
+.primary-action:hover{background:#4d72ff;transform:translateY(-1px)}
+.profile-menu button,.profile-menu a{border-radius:15px;border:0;background:var(--card2);color:#fff;font-family:inherit;font-weight:700;transition:background .2s,transform .15s}
+.profile-menu button:hover,.profile-menu a:hover{background:#2c3150;transform:translateX(3px)}
+.wallet-balance{border-radius:20px;border:1px solid rgba(61,220,132,.3);background:rgba(61,220,132,.08);color:var(--green)}
+.chat-list-item,.profile-promo-card{border-radius:16px;border:0;background:var(--card2);transition:background .2s}
+.chat-list-item:hover{background:#2c3150}
+.chat-messages{border-radius:16px;border:1px solid var(--line);background:#12131c}
+.chat-message{border-radius:16px 16px 16px 4px;background:var(--card2);border:0}
+.chat-message-own{border-radius:16px 16px 4px 16px;background:var(--blue)}
+.ksup-primary{background:var(--blue)}
+.ksup-primary:hover{background:#4d72ff}
+.ksup-chip.active{background:var(--blue);border-color:var(--blue)}
+.ksup-item{background:var(--card2);border-color:transparent}
+.ksup-item:hover{border-color:rgba(91,134,255,.6);background:#2a2e47}
+.ksup-msg.mine{background:var(--blue);border-color:transparent}
+.ksup-back{color:#9db4ff}
+
+/* ---------- Планшет ---------- */
+@media(max-width:1000px){
+  .main-nav{display:none}
+  .promo{padding:32px 28px}
+  .promo-art{width:220px;height:200px}
+  .promo-mark{width:150px;height:150px;margin:-75px 0 0 -75px}
+}
+
+/* ---------- Телефон ---------- */
+@media(max-width:700px){
+  body{font-size:14px;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  main{padding-left:14px;padding-right:14px}
+  .topbar{height:58px;padding:0 14px}
+  .brand-mark{width:34px;height:34px}
+  .brand-name{font-size:19px}
+  .favorite-head{display:none}
+  .chats-head{display:none!important}
+  .login-btn{height:38px;padding:0 16px;font-size:13px}
+  .login-btn:not(.user-pill) span{display:none}
+  .hero2{padding:14px 0 4px}
+  .hero-search{height:52px;margin-bottom:14px;border-radius:16px;padding:5px 5px 5px 14px}
+  .hero-search input{font-size:15px}
+  .hero-search button{padding:0 18px;font-size:14px}
+  .promo{flex-direction:column;align-items:flex-start;min-height:0;padding:22px 20px 0;gap:0;border-radius:24px}
+  .promo h1{font-size:28px;margin:12px 0 8px}
+  .promo p{font-size:13.5px;margin-bottom:16px}
+  .promo-btn{height:44px;padding:0 18px;font-size:14px}
+  .promo-art{align-self:center;width:100%;height:150px;overflow:hidden}
+  .promo-mark{width:120px;height:120px;margin:-60px 0 0 -60px}
+  .promo-chip{font-size:11.5px;padding:7px 11px}
+  .promo-chip.c1{left:4px;bottom:20px}
+  .promo-chip.c2{right:4px;top:18px}
+  .section-title,.catalog-header{flex-direction:column;align-items:stretch;gap:10px}
+  .section-title .subtle{display:none}
+  .category-area{padding-top:22px}
+  .category-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}
+  .category .cat-icon{width:100%;max-width:74px;height:auto;aspect-ratio:1;border-radius:22px;font-size:28px}
+  .category-copy b{font-size:12px;font-weight:600}
+  .category.active .cat-icon{box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgb(var(--c1))}
+  .catalog-controls{width:100%}
+  .search-box{flex:1 1 100%}
+  .search-box input{width:100%}
+  .catalog-controls select{flex:1 1 100%}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
+  .product-image{border-radius:16px;aspect-ratio:1/1}
+  .product-info{padding-top:9px;gap:4px}
+  .product-info h3{font-size:13.5px}
+  .product-info p{display:none}
+  .product-seller{font-size:11.5px}
+  .product-rating-line small{display:none}
+  .product-bottom{flex-wrap:wrap;gap:8px}
+  .price{width:100%;font-size:19px}
+  .buy-button{flex:1;height:36px;padding:0 10px;font-size:13px}
+  .heart-button{width:36px;height:36px}
+  .seller-panel{border-radius:24px}
+  footer{flex-direction:column;gap:10px;text-align:center;padding-bottom:20px}
+  .app-modal{border-radius:24px 24px 0 0}
+  .tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:26px;border:1px solid var(--line2);background:rgba(26,28,42,.9);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border:0;border-radius:20px;background:transparent;color:#8d93ad;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  .tabbar button.active{color:var(--blue2)}
+  .tabbar button:active{transform:scale(.94)}
+  body.klb-modal-open .tabbar{display:none}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.promo-mark{animation:none}}
+
+/* ---------- Иконки категорий (из набора приложений) ---------- */
+[data-root-category=tiktok] .cat-icon,[data-root-category=claude] .cat-icon,[data-root-category=steam] .cat-icon,[data-root-category=roblox] .cat-icon,[data-root-category=telegram] .cat-icon,[data-root-category=playstation] .cat-icon{font-size:0;color:transparent;background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:cover}
+[data-root-category=tiktok] .cat-icon{background-image:url(icons/tiktok.png)}
+[data-root-category=claude] .cat-icon{background-image:url(icons/claude.png)}
+[data-root-category=steam] .cat-icon{background-image:url(icons/steam.png)}
+[data-root-category=roblox] .cat-icon{background-image:url(icons/roblox.png)}
+[data-root-category=telegram] .cat-icon{background-image:url(icons/telegram.png)}
+[data-root-category=playstation] .cat-icon{background-image:url(icons/playstation.png)}
+
+/* ---------- Профиль / чаты / отзывы в стиле маркетплейса ---------- */
+.pk-ava{--h:220;flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,hsl(var(--h) 70% 52%),hsl(calc(var(--h) + 40) 70% 32%));color:#fff;font-weight:800;font-size:22px}
+.pk-ava.sm{width:44px;height:44px;font-size:17px}
+.pk-ava.big{width:86px;height:86px;font-size:34px}
+.pk-stars{display:inline-flex;gap:2px;font-style:normal;letter-spacing:0}
+.pk-stars i{font-style:normal;color:#3b3f58;font-size:16px;line-height:1}
+.pk-stars i.on{color:#4f78ff}
+.pk-stars.big i{font-size:30px}
+.pk-ver{width:18px;height:18px;vertical-align:-3px;margin-left:4px}
+
+/* Профиль */
+.pk-profile{display:grid;gap:16px}
+.pk-wallet{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:0;border-radius:18px;background:var(--card2);color:#ff5c7c;font:inherit;cursor:pointer;text-align:left}
+.pk-wallet b{flex:1;font-size:22px;font-weight:800;color:#ff5c7c}
+.pk-wallet i{font-style:normal;font-size:28px;color:#c8cde6;line-height:1}
+.pk-wico svg{width:34px;height:34px;display:block}
+.pk-user{display:flex;align-items:center;gap:16px}
+.pk-uinfo{min-width:0;display:grid;gap:3px}
+.pk-uinfo h3{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pk-rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pk-rate b{font-size:20px;font-weight:800}
+.pk-rate a,.pk-link{color:#5b86ff;font-size:16px;text-decoration:none}
+.pk-uinfo small{color:var(--muted);font-size:14px}
+.pk-uinfo .profile-role{justify-self:start;margin-top:2px;padding:3px 10px;border-radius:999px;background:rgba(61,99,255,.18);color:#a9bcff;font-size:11px;font-weight:700}
+.pk-pills{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pk-pills::-webkit-scrollbar{display:none}
+.pk-pills button{flex:none;height:46px;padding:0 24px;border:0;border-radius:999px;background:var(--card2);color:#e6e9ff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.pk-pills button.on{background:var(--blue);color:#fff}
+.pk-h{margin:6px 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.pk-stats3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pk-stats3 div{padding:14px 16px;border-radius:16px;background:var(--card2);display:grid;gap:2px}
+.pk-stats3 b{font-size:22px;font-weight:800}
+.pk-stats3 span{color:var(--muted);font-size:13px}
+.pk-profile .profile-stats div,.pk-profile .profile-promo-card,.pk-profile .profile-public-bio,.pk-profile .partner-profile-card{border:0;background:var(--card2);border-radius:16px}
+.pk-profile .profile-username-form,.pk-profile .modal-form{padding:0;background:none;border:0}
+
+/* Отзывы */
+.pk-rating{display:flex;align-items:center;gap:16px}
+.pk-rating strong{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.pk-rating small{display:block;margin-top:4px;color:var(--muted);font-size:17px}
+.pk-note{display:block;margin:0;color:var(--muted);font-size:15px}
+.pk-filter{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pk-fstars{display:flex;gap:6px}
+.pk-fstars button{padding:0;border:0;background:none;color:#464a63;font-size:30px;line-height:1;cursor:pointer}
+.pk-fstars button.on{color:#4f78ff}
+.pk-sort{border:0;background:none;color:#5b86ff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.pk-reviews{display:grid;gap:14px}
+.pk-review{padding:18px;border-radius:20px;background:var(--card2);display:grid;gap:12px}
+.pk-review[hidden]{display:none}
+.pk-rhead{display:flex;align-items:flex-start;gap:12px}
+.pk-rwho{display:grid;gap:4px;min-width:0;flex:1}
+.pk-rwho b{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.pk-rhead time{color:var(--muted);font-size:14px;text-align:right;max-width:46%}
+.pk-review p{margin:0;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.pk-rprod{display:flex;align-items:center;gap:14px}
+.pk-rprod img{width:92px;height:70px;object-fit:cover;border-radius:12px;flex:none}
+.pk-rprod b{display:block;font-size:20px;font-weight:800}
+.pk-rprod span{color:#cfd4ee;font-size:16px}
+
+/* Список чатов */
+.funpay-chat-list{display:grid;gap:0}
+.funpay-chat-list .chat-list-item,.chat-list-item.pk-chat,.chat-list-item.ksup-row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 4px;border:0;border-radius:0;background:none;box-shadow:none;transform:none;position:relative}
+.funpay-chat-list .chat-list-item::after{content:"";position:absolute;left:70px;right:0;bottom:0;height:1px;background:var(--line)}
+.funpay-chat-list .chat-list-item:last-child::after{display:none}
+.funpay-chat-list .chat-list-item:hover{background:rgba(255,255,255,.03);transform:none}
+.pk-chat .chat-list-main,.ksup-row .chat-list-main{display:grid;gap:3px;flex:1;min-width:0}
+.pk-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pk-row b{font-size:18px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-row time{flex:none;color:var(--muted);font-size:14px}
+.pk-chat .chat-last-message,.ksup-row .chat-list-main small{color:#9aa0ba;font-size:15px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-order{color:#6f7594!important;font-size:12.5px!important;white-space:nowrap!important;display:block!important}
+.ksup-row .ksup-ico{width:56px;height:56px;padding:0;border-radius:50%;object-fit:cover;background:linear-gradient(145deg,#e0489f,#9b3fcf)}
+.ksup-row .chat-list-main b{font-size:18px;font-weight:700;display:inline-flex;align-items:center}
+.ksup-row .chat-list-main b::after{content:"";width:18px;height:18px;margin-left:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.4 1.9 3-.2 1 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-1 2.9-3-.2L12 22l-2.4-1.9-3 .2-1-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7 1-2.9 3 .2z' fill='%233d63ff'/%3E%3Cpath d='M8 12.2l2.7 2.7L16.2 9.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.ksup-badge{background:var(--blue);min-width:12px;height:12px;padding:0;font-size:0;border-radius:50%}
+.ksup-arrow{display:none}
+
+/* ---------- Окна как «страницы» на телефоне ---------- */
+@media(max-width:700px){
+  #appModal.open{padding:0!important;align-items:stretch!important;background:var(--bg)}
+  #appModal .modal-backdrop{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #appModal .app-modal{width:100%!important;max-width:none!important;height:100%;max-height:none!important;margin:0!important;border-radius:0!important;border:0;background:var(--bg);box-shadow:none;padding:calc(64px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))!important}
+  #appModal .app-modal>h2{position:fixed;left:0;right:0;top:0;z-index:3;margin:0;padding:calc(16px + env(safe-area-inset-top)) 64px 14px;text-align:center;font-size:18px;font-weight:800;background:rgba(16,17,25,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #appModal .modal-x{position:fixed;left:8px;right:auto;top:calc(8px + env(safe-area-inset-top));z-index:4;width:44px;height:44px;background:none;font-size:0}
+  #appModal .modal-x::before{content:"←";font-size:26px;color:#fff;line-height:44px}
+  .pk-user{gap:14px}
+  .pk-ava.big{width:78px;height:78px}
+  .pk-uinfo h3{font-size:24px}
+  .pk-rating strong{font-size:56px}
+}

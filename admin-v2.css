@@ -1,0 +1,38 @@
+/* KLB STORE — админ-панель, тема v2 (поверх admin.css). */
+:root{--bg:#12141c;--panel:#1b1f2c;--border:rgba(255,255,255,.08);--text:#f5f2ff;--muted:#9a93b8;--blue:#3d63f2;--lime:#35d07f;--grad:#3d63f2}
+body{font-family:Inter,Arial,sans-serif;background:radial-gradient(800px 480px at 8% -6%,rgba(61,99,255,.22),transparent 62%),radial-gradient(700px 480px at 100% 6%,rgba(53,211,255,.08),transparent 62%),var(--bg)}
+.sidebar{background:rgba(22,24,36,.95);border-right:1px solid var(--border)}
+.brand{font-family:Inter,sans-serif;font-weight:900;font-size:19px;letter-spacing:-.02em;text-transform:uppercase}
+.brand b{color:#5b86ff}
+.brand img.logo-img{width:36px;height:36px;filter:drop-shadow(0 6px 14px rgba(192,38,211,.5))}
+.admin-label{color:#7f86a3}
+.nav-item{color:#a3a9c4;border-radius:12px;height:44px;transition:background .2s,color .2s}
+.nav-item:hover,.nav-item.active{background:rgba(61,99,255,.22);color:#fff}
+.nav-item.active{box-shadow:inset 3px 0 #5b86ff}
+.nav-item em{background:rgba(61,99,255,.22);color:#c9d6ff}
+.avatar{background:var(--grad);color:#fff;font-family:Inter,sans-serif;font-weight:800}
+.profile{border-top-color:var(--border)}
+.header{background:rgba(16,17,25,.85);border-bottom:1px solid var(--border)}
+.header-title{font-weight:800}
+.eyebrow{color:#9db4ff}
+.welcome h1{font-weight:900;letter-spacing:-.03em}
+.stat-card,.panel{background:linear-gradient(180deg,#1b1f2c,#1b1f2c);border:1px solid var(--border);border-radius:18px}
+.stat-top i{border-color:var(--border);color:#9db4ff}
+.spark span{background:#3d63f2}
+.icon-btn,.date-btn{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:12px;color:#d9d3f0}
+.live i{background:#5b86ff;box-shadow:0 0 8px #5b86ff}
+.text-btn{color:#9db4ff}
+th{color:#7f86a3}
+td{color:#cdd2ea;border-bottom-color:rgba(255,255,255,.07)}
+.listing,.quick-panel .task{border-top-color:rgba(255,255,255,.07)}
+.listing strong{font-family:Inter,sans-serif;font-weight:800}
+.notice{background:rgba(61,99,255,.1);border-color:var(--border)}
+.toast{background:#1b1f2c;border-color:var(--border)}
+input,select,textarea{font-family:inherit}
+.login-wrap{background:radial-gradient(ellipse at 20% 10%,rgba(61,99,255,.3),transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(53,211,255,.1),transparent 55%),#12141c!important}
+.login-card{background:linear-gradient(180deg,#1b1f2c,#14151f)!important;border-color:rgba(255,255,255,.12)!important;border-radius:26px!important}
+.login-brand img.logo-img{width:44px;height:44px}
+.login-card h1{font-weight:900;letter-spacing:-.03em}
+.login-card input{background:#101119!important;border-color:rgba(255,255,255,.12)!important;border-radius:14px!important}
+.login-card input:focus{outline:0;border-color:#35d07f!important}
+.login-card button{background:var(--grad)!important;border-radius:14px!important;font-weight:800}
