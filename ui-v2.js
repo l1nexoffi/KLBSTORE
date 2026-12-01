@@ -56,4 +56,58 @@
   };
   window.addEventListener('scroll', mark, { passive: true });
   mark();
+
+  // Выпадающий список сортировки в стиле выбора банка (вместо системного меню).
+  document.querySelectorAll('.catalog-controls select').forEach((sel) => {
+    if (sel.dataset.klbSelect) return;
+    sel.dataset.klbSelect = '1';
+    const caption = sel.getAttribute('aria-label') || '';
+    const wrap = document.createElement('div');
+    wrap.className = 'klb-select';
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add('klb-select-native');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'klb-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    const menu = document.createElement('div');
+    menu.className = 'klb-select-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    const label = () => (sel.options[sel.selectedIndex] || {}).text || '';
+    const draw = () => {
+      trigger.innerHTML = '<span class="ks-copy">' + (caption ? '<small>' + caption + '</small>' : '') + '<b>' + label() + '</b></span><svg class="ks-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>';
+      menu.innerHTML = Array.from(sel.options).map((o, i) => '<button type="button" role="option" class="ks-opt' + (i === sel.selectedIndex ? ' is-selected' : '') + '" data-i="' + i + '" aria-selected="' + (i === sel.selectedIndex) + '"><span>' + o.text + '</span><i class="ks-check" aria-hidden="true">✓</i></button>').join('');
+    };
+    const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    const openMenu = () => { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); };
+    trigger.addEventListener('click', () => (menu.hidden ? openMenu() : close()));
+    menu.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-i]');
+      if (!b) return;
+      sel.selectedIndex = Number(b.dataset.i);
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      draw();
+      close();
+      trigger.focus();
+    });
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
+    wrap.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { close(); trigger.focus(); }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) {
+        e.preventDefault();
+        const items = Array.from(menu.querySelectorAll('.ks-opt'));
+        const at = items.indexOf(document.activeElement);
+        const next = e.key === 'ArrowDown' ? Math.min(items.length - 1, at + 1) : Math.max(0, at - 1);
+        items[next].focus();
+      }
+    });
+    draw();
+  });
 })();

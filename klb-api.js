@@ -262,13 +262,25 @@
       const id = await uid();
       const stock = Number(v.stock);
       if (!Number.isInteger(stock) || stock < 1 || stock > 30) throw new Error('Listing stock must be between 1 and 30');
-      const row = must(await sb.from('seller_listings').insert({
+      const base = {
         seller_id: id, title: v.title, description: v.description,
         category: v.category, catalog_category: v.catalog_category || 'other',
         catalog_subcategory: v.catalog_subcategory || 'other',
         price: v.price, stock, image_url: v.image_url || null,
         status: 'pending'
-      }).select().single());
+      };
+      let row;
+      if (v.meta) {
+        // Optional column from KLB-LISTING-META.sql. If it is not installed yet, publish without it.
+        const first = await sb.from('seller_listings').insert({ ...base, meta: v.meta }).select().single();
+        if (first.error && /meta|schema cache|column/i.test(first.error.message || '')) {
+          row = must(await sb.from('seller_listings').insert(base).select().single());
+        } else {
+          row = must(first);
+        }
+      } else {
+        row = must(await sb.from('seller_listings').insert(base).select().single());
+      }
       void notifyAdmins('listing', row.id);
       return row;
     },

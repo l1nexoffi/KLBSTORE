@@ -1,8 +1,15 @@
-# Обновление дизайна KLB STORE (тема v2: тёмная, синяя)
+# Обновление KLB STORE: дизайн v2 + мастер создания объявления
 
 Загрузите в корень репозитория GitHub с заменой:
-index.html, admin.html, admin-login.html, styles.css, theme-v2.css, admin-v2.css, ui-v2.js, script.js, favicon.svg, logo.svg
-и папку icons/ целиком (6 файлов .png — иконки категорий).
+index.html, admin.html, admin-login.html, styles.css, theme-v2.css, admin-v2.css, ui-v2.js,
+ui-v2.js, script.js, klb-api.js, favicon.svg, logo.svg и папку icons/ целиком.
 
 После загрузки обновите сайт (Ctrl+F5, на телефоне — несколько раз обновить страницу).
-SQL и Supabase не менялись. Откат оформления: уберите theme-v2.css из index.html.
+
+## Необязательно: сохранение данных мастера
+Файл KLB-LISTING-META.sql (одна строка) выполните в Supabase SQL Editor. Он добавляет колонку meta,
+где хранятся способ передачи, платформа, регион и «что покупатель укажет после оплаты».
+Без него всё работает: объявление публикуется как обычно, а способ передачи, платформа и регион
+дописываются в конец описания.
+
+Комиссия в SQL уже 5% (marketplace-escrow-chat.sql), менять ничего не нужно.

@@ -410,6 +410,7 @@ function sellerDashboardView(items){
 }
 async function sbSaveListing(edit,item,v,file){const form=document.querySelector('#listingForm'),btn=form?.querySelector('button[type=submit],button:not([type])'),errorBox=form?.querySelector('#listingSubmitError');if(btn)btn.disabled=true;if(errorBox)errorBox.textContent='';try{if(file){if(file.size>1500000)throw new Error('Изображение слишком большое. Максимум 1,5 МБ');v.image_url=await SB.uploadImage(file)}const saved=edit?await SB.updateListing(item.id,v):await SB.createListing(v);if(!saved?.id)throw new Error('Сервер не подтвердил сохранение объявления.');if(saved.status&&saved.status!=='pending')throw new Error('Объявление сохранено, но сервер присвоил неожиданный статус: '+saved.status);closeModal();notify(current?.role==='admin'?'Объявление KLB STORE отправлено на модерацию':'Объявление отправлено на модерацию')}catch(e){const message=SB.ruError(e);if(errorBox)errorBox.textContent='Не удалось отправить объявление: '+message;else notify('Не удалось отправить объявление: '+message);if(btn)btn.disabled=false}}
 function listingForm(item=null){
+  if(!item&&SB&&typeof listingWizard==="function"){listingWizard();return}
   const edit=!!item,storeAdmin=current?.role==='admin';
   const rootSlug=item?.catalog_category||'other';
   const subSlug=item?.catalog_subcategory||'other';
@@ -419,6 +420,85 @@ function listingForm(item=null){
   const rootSelect=$('#listingRootCategory'),subSelect=$('#listingSubcategory');
   rootSelect.addEventListener('change',()=>{const cat=categoryForSlug(rootSelect.value);subSelect.innerHTML=cat.subs.map(([slug,label])=>`<option value="${slug}">${esc(label)}</option>`).join('')});
   $('#listingForm').onsubmit=e=>{e.preventDefault();const f=e.target,fd=new FormData(f),price=Number(fd.get('price')),stock=Number(fd.get('stock')),root=String(fd.get('catalog_category')),sub=String(fd.get('catalog_subcategory'));if(price<=0)return;if(!Number.isInteger(stock)||stock<1||stock>30){notify('Количество должно быть от 1 до 30.');return}const category=legacyListingKind(sub);const finish=image=>{const arr=read(LISTINGS,[]);if(edit){const ix=arr.findIndex(p=>String(p.id)===String(item.id));if(ix>=0)arr[ix]={...arr[ix],title:fd.get('title').trim(),description:fd.get('description').trim(),category,catalog_category:root,catalog_subcategory:sub,price,stock,image,status:'На проверке'}}else arr.push({id:'P'+Date.now(),userId:current.id,seller:current.username,title:fd.get('title').trim(),description:fd.get('description').trim(),category,catalog_category:root,catalog_subcategory:sub,price,stock,image,status:'На проверке',created:new Date().toISOString()});write(LISTINGS,arr);closeModal();notify('Объявление отправлено на модерацию')};const file=f.elements.image.files[0];if(SB){sbSaveListing(edit,item,{title:fd.get('title').trim(),description:fd.get('description').trim(),category,catalog_category:root,catalog_subcategory:sub,price,stock:Number(fd.get('stock'))},file);return}if(file){if(file.size>1500000){notify('Изображение слишком большое. Максимум 1,5 МБ');return}const r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(file)}else finish(item?.image||'')};
+}
+/* ---------- Мастер создания объявления (пошагово) ---------- */
+const WZ_STEPS=['start','root','sub','method','chars','photo','about','price','data'];
+const WZ_FEE=0.05;
+const WZ_METHODS=[['Внутриигровой магазин','Донат со входом в аккаунт'],['Промокод / ключ','Активация кода без входа в аккаунт'],['Передача аккаунта','Логин и пароль после оплаты'],['Услуга','Выполняется по договорённости в чате']];
+const WZ_PLATFORMS=['ПК','PlayStation','Xbox','Mobile','Другое'];
+const WZ_REGIONS=['Любой','Россия','Турция','Франция','США','Другое'];
+const WZ_NEEDS=['Почта','Пароль','Логин','Ник в игре','Другое'];
+const WZ_GAME_ROOTS=['fortnite','steam','roblox','gta6','playstation','brawl-stars'];
+const WZ_TITLES={root:'Выберите раздел товаров',sub:'Выберите категорию',method:'Способ передачи',chars:'Характеристики',photo:'Фото',about:'О товаре',price:'Цена',data:'Данные товара'};
+let wz=null;
+const wzRound=n=>Math.round(n*100)/100;
+const wzFmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
+function wzOk(){const s=wz;switch(WZ_STEPS[s.i]){case'sub':return!!s.sub;case'method':return!!s.method;case'about':return s.title.trim().length>=3&&s.desc.trim().length>=10;case'price':{const p=Number(s.price),k=Number(s.stock);return Number.isInteger(p)&&p>=1&&Number.isInteger(k)&&k>=1&&k<=30}default:return true}}
+function wzCompress(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{try{const W=1200,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;g.fillStyle='#10121c';g.fillRect(0,0,W,H);g.drawImage(img,(W-w)/2,(H-h)/2,w,h);c.toBlob(b=>{URL.revokeObjectURL(url);b?resolve(new File([b],'listing.jpg',{type:'image/jpeg'})):reject(new Error('Не удалось обработать изображение'))},'image/jpeg',.86)}catch(e){reject(e)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не удалось прочитать изображение'))};img.src=url})}
+function wzRender(){
+  const s=wz,host=$('#wz');if(!host)return;const step=WZ_STEPS[s.i],root=s.root?categoryForSlug(s.root):null,last=s.i===WZ_STEPS.length-1;
+  const panel=document.querySelector('#appModal .app-modal');if(panel)panel.classList.toggle('wz-splash',s.i===0);
+  if(step==='start'){host.innerHTML=`<div class="wz-start"><div class="wz-art"><svg class="wz-mark" aria-hidden="true"><use href="#klb-mark"/></svg><span class="wz-pill p1">✓ Безопасные сделки</span><span class="wz-pill p2">Комиссия всего 5%</span><span class="wz-pill p3">Вывод на карту и СБП</span></div><h3 class="wz-hero">Зарабатывай на любимых играх и приложениях</h3><p class="wz-sub">Монетизируй игровые предметы, аккаунты, донат и цифровые товары в одном месте</p><button type="button" class="wz-next" data-act="next">Начать продажу</button></div>`;return}
+  const pct=Math.round(s.i/(WZ_STEPS.length-1)*100);
+  const title=step==='photo'?`Фото ${s.file?1:0}/1`:WZ_TITLES[step];
+  const chip=root&&s.i>=2?`<div class="wz-chip" data-root-category="${esc(root.slug)}"><span class="cat-icon">${esc(root.mark)}</span><div><b>${esc(root.name)}</b>${s.sub&&s.i>2?`<small>${esc(catalogSubcategoryName(root.slug,s.sub))}</small>`:''}</div><em class="wz-fee">5%</em></div>`:'';
+  let body='';
+  if(step==='root'){body=`<label class="wz-search"><span>⌕</span><input id="wzSearch" type="search" placeholder="Поиск игр и приложений" autocomplete="off"></label><div class="category-list wz-grid" id="wzGrid">${KLB_CATALOG_CATEGORIES.map(c=>`<button type="button" class="category${s.root===c.slug?' active':''}" data-root-category="${esc(c.slug)}" data-wz-root="${esc(c.slug)}" data-name="${esc(c.name.toLowerCase())}"><span class="cat-icon">${esc(c.mark)}</span><span class="category-copy"><b>${esc(c.name)}</b></span></button>`).join('')}</div>`}
+  else if(step==='sub'){body=`<div class="wz-list">${root.subs.map(([slug,label])=>`<button type="button" class="wz-row" data-sub="${esc(slug)}"><span class="wz-rt">${esc(label)}</span><em class="wz-fee">5%</em><i class="wz-radio${s.sub===slug?' on':''}"></i></button>`).join('')}</div>`}
+  else if(step==='method'){body=`<div class="wz-list">${WZ_METHODS.map(([n,h])=>`<button type="button" class="wz-row two" data-method="${esc(n)}"><span class="wz-rt">${esc(n)}<small>${esc(h)}</small></span><em class="wz-fee">5%</em><i class="wz-radio${s.method===n?' on':''}"></i></button>`).join('')}</div>`}
+  else if(step==='chars'){body=`${WZ_GAME_ROOTS.includes(s.root)?`<h4 class="wz-gh">Платформа</h4><div class="wz-chips">${WZ_PLATFORMS.map(p=>`<button type="button" class="wz-chipbtn${s.plat===p?' on':''}" data-plat="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}<h4 class="wz-gh">Регион</h4><div class="wz-chips">${WZ_REGIONS.map(p=>`<button type="button" class="wz-chipbtn${s.region===p?' on':''}" data-region="${esc(p)}">${esc(p)}</button>`).join('')}</div><p class="wz-hint">Необязательно, но так покупатели быстрее находят нужный товар.</p>`}
+  else if(step==='photo'){body=s.preview?`<div class="wz-prev"><img src="${esc(s.preview)}" alt=""><button type="button" class="wz-ghost" data-act="rmphoto">Удалить фото</button></div>`:`<label class="wz-drop"><input type="file" id="wzFile" accept="image/*" hidden><span class="wz-up">⇪</span><b>Загрузить</b></label><p class="wz-hint">Загрузите фото 4:3. Без фото в каталоге будет заглушка.</p>`}
+  else if(step==='about'){body=`<input class="wz-input" id="wzTitle" maxlength="100" placeholder="Название товара" value="${esc(s.title)}"><textarea class="wz-input" id="wzDesc" rows="8" maxlength="2800" placeholder="Описание товара">${esc(s.desc)}</textarea><p class="wz-hint">Опишите, что получит покупатель и как проходит выдача.</p>`}
+  else if(step==='price'){const p=Number(s.price)||0;body=`<div class="wz-price"><label><small>Цена товара</small><input id="wzPrice" inputmode="numeric" placeholder="0" value="${esc(s.price)}"></label><i>⇄</i><label><small>Доход</small><input id="wzIncome" inputmode="decimal" placeholder="0" value="${p?esc(String(wzRound(p*(1-WZ_FEE)))):''}"></label></div><p class="wz-hint">Платёж 5%</p><label class="wz-stock"><small>Количество в наличии (1–30)</small><input id="wzStock" type="number" min="1" max="30" step="1" value="${esc(s.stock)}"></label>`}
+  else if(step==='data'){body=`<div class="wz-card"><b>📦 Способ передачи</b><span>${esc(s.method||'—')}</span></div><div class="wz-card"><b>🔒 Данные защищены</b><span>Логины, пароли и коды передаются только в чате сделки, публично они не показываются.</span></div><h4 class="wz-gh">Покупатель укажет после оплаты</h4><div class="wz-chips">${WZ_NEEDS.map(n=>`<button type="button" class="wz-chipbtn${s.needs.includes(n)?' on':''}" data-need="${esc(n)}">${esc(n)}</button>`).join('')}</div><h4 class="wz-gh">ℹ️ Инструкция после продажи</h4><ul class="wz-rules"><li><b>Удержание средств:</b> оплата удерживается на стороне площадки до подтверждения получения покупателем.</li><li><b>Выполнение заказа:</b> откройте чат сделки и выдайте товар. После выдачи нажмите «Подтвердить выполнение заказа».</li><li><b>Проверка товара:</b> покупатель подтверждает получение — после этого вам начисляется оплата за вычетом 5%.</li><li><b>Решение проблем:</b> если у покупателя возникла проблема, в сделку вмешивается администрация.</li></ul><p class="wz-warn">❗ Запрещено: нажимать «Подтвердить выполнение заказа» до того, как покупатель получил товар; вести переписку за пределами KLB STORE; просить оплату на прямые реквизиты; отправлять подозрительные ссылки. За нарушения профиль блокируется.</p>`}
+  host.innerHTML=`<div class="wz-head"><button type="button" class="wz-back" data-act="back" aria-label="Назад">←</button><b>${esc(title)}</b><span></span></div><div class="wz-bar"><i style="width:${pct}%"></i></div>${chip}<div class="wz-body">${body}</div>${step==='root'?'':`<div class="wz-foot"><p class="wz-err" role="alert">${esc(s.err||'')}</p><button type="button" class="wz-next" id="wzNext" data-act="next" ${wzOk()&&!s.busy?'':'disabled'}>${s.busy?'Отправляем…':last?'Отправить на модерацию':'Далее'}</button></div>`}`;
+}
+async function wzSubmit(){
+  const s=wz;s.busy=true;s.err='';wzRender();
+  try{
+    let image_url='';if(s.file){if(s.file.size>1500000)throw new Error('Изображение слишком большое. Максимум 1,5 МБ');image_url=await SB.uploadImage(s.file)}
+    const facts=[s.method?'Способ передачи: '+s.method:'',s.plat?'Платформа: '+s.plat:'',s.region?'Регион: '+s.region:''].filter(Boolean).join(' · ');
+    const v={title:s.title.trim(),description:(s.desc.trim()+(facts?'\n\n'+facts:'')).slice(0,3000),category:legacyListingKind(s.sub),catalog_category:s.root,catalog_subcategory:s.sub,price:Number(s.price),stock:Number(s.stock),meta:{method:s.method,platform:s.plat,region:s.region,buyer_needs:s.needs}};
+    if(image_url)v.image_url=image_url;
+    const saved=await SB.createListing(v);
+    if(!saved?.id)throw new Error('Сервер не подтвердил сохранение объявления.');
+    if(saved.status&&saved.status!=='pending')throw new Error('Объявление сохранено, но сервер присвоил неожиданный статус: '+saved.status);
+    wz=null;closeModal();notify(current?.role==='admin'?'Объявление KLB STORE отправлено на модерацию':'Объявление отправлено на модерацию');
+  }catch(e){s.busy=false;s.err='Не удалось отправить объявление: '+SB.ruError(e);wzRender()}
+}
+function listingWizard(){
+  wz={i:0,root:'',sub:'',method:'',plat:'',region:'',file:null,preview:'',title:'',desc:'',price:'',stock:1,needs:[],busy:false,err:''};
+  modal('Новое объявление','<div class="wz" id="wz"></div>');
+  const panel=document.querySelector('#appModal .app-modal');if(panel)panel.classList.add('wz-modal');
+  const host=$('#wz');
+  const go=d=>{const s=wz;if(d>0){if(!wzOk())return;if(s.i===WZ_STEPS.length-1){wzSubmit();return}s.i++}else{if(s.i===0){closeModal();return}s.i--}s.err='';wzRender();host.scrollIntoView({block:'start'})};
+  const upd=()=>{const b=$('#wzNext');if(b)b.disabled=!wzOk()||wz.busy};
+  host.addEventListener('click',e=>{
+    const t=e.target.closest('button,label');if(!t||!wz||wz.busy)return;const s=wz;
+    if(t.dataset.act==='next')return go(1);
+    if(t.dataset.act==='back')return go(-1);
+    if(t.dataset.act==='rmphoto'){if(s.preview)URL.revokeObjectURL(s.preview);s.file=null;s.preview='';return wzRender()}
+    if(t.dataset.wzRoot){if(s.root!==t.dataset.wzRoot){s.root=t.dataset.wzRoot;s.sub='';s.plat=''}s.i=2;s.err='';return wzRender()}
+    if(t.dataset.sub){s.sub=t.dataset.sub;return wzRender()}
+    if(t.dataset.method){s.method=t.dataset.method;return wzRender()}
+    if(t.dataset.plat){s.plat=s.plat===t.dataset.plat?'':t.dataset.plat;return wzRender()}
+    if(t.dataset.region){s.region=s.region===t.dataset.region?'':t.dataset.region;return wzRender()}
+    if(t.dataset.need){const n=t.dataset.need;s.needs=s.needs.includes(n)?s.needs.filter(x=>x!==n):[...s.needs,n];return wzRender()}
+  });
+  host.addEventListener('input',e=>{
+    const s=wz,id=e.target.id;if(!s)return;
+    if(id==='wzSearch'){const q=e.target.value.trim().toLowerCase();host.querySelectorAll('#wzGrid [data-name]').forEach(b=>{b.hidden=q&&!b.dataset.name.includes(q)})}
+    else if(id==='wzTitle'){s.title=e.target.value;upd()}
+    else if(id==='wzDesc'){s.desc=e.target.value;upd()}
+    else if(id==='wzStock'){s.stock=e.target.value;upd()}
+    else if(id==='wzPrice'){const clean=e.target.value.replace(/[^\d]/g,'');if(clean!==e.target.value)e.target.value=clean;s.price=clean;const inc=$('#wzIncome');if(inc)inc.value=clean?String(wzRound(Number(clean)*(1-WZ_FEE))):'';upd()}
+    else if(id==='wzIncome'){const n=Number(String(e.target.value).replace(',','.'));if(n>0){const p=Math.ceil(n/(1-WZ_FEE)-1e-9);s.price=String(p)}else s.price='';const pr=$('#wzPrice');if(pr)pr.value=s.price;upd()}
+  });
+  host.addEventListener('change',async e=>{
+    if(e.target.id!=='wzFile'||!wz)return;const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{const c=await wzCompress(f);if(wz.preview)URL.revokeObjectURL(wz.preview);wz.file=c;wz.preview=URL.createObjectURL(c);wz.err='';wzRender()}catch(err){wz.err=err.message||'Не удалось обработать изображение';wzRender()}
+  });
+  wzRender();
 }
 function openPromoActivationDialog(){
   modal('Активировать промокод',`<p class="modal-lead">Введи промокод, который создала администрация KLB STORE. После активации скидка применится к следующей покупке с баланса.</p><form id="marketplacePromoForm" class="modal-form"><label>Промокод<input name="code" maxlength=32 minlength=3 pattern="[A-Za-z0-9_-]{3,32}" autocomplete="off" required placeholder="Например, KLB10" style="text-transform:uppercase"></label><p class="form-error" id="marketplacePromoError"></p><button class="primary-action" type="submit">Активировать</button></form><p class="modal-lead">Один активный промокод на аккаунт. Он будет использован один раз при следующей успешной оплате. Один и тот же код нельзя применить повторно на этом аккаунте.</p>`);
