@@ -125,7 +125,7 @@
   const profilesMap = async ids => {
     ids = [...new Set(ids.filter(Boolean))];
     if (!ids.length) return {};
-    const rows = must(await sb.from('profiles').select('id,username,role,status,created_at').in('id', ids));
+    const rows = must(await sb.from('profiles').select('id,username,role,status,created_at,last_seen_at').in('id', ids));
     return Object.fromEntries(rows.map(r => [r.id, r]));
   };
 
@@ -317,6 +317,22 @@
       } catch (err) { console.warn('KLB Telegram seller notification could not be sent:', err); }
       return result;
     },
+    async notifications(limit = 50) {
+      const rows = must(await sb.from('marketplace_notifications').select('*').order('created_at', { ascending: false }).limit(limit));
+      return rows;
+    },
+    async unreadNotificationCount() {
+      const { count, error } = await sb.from('marketplace_notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
+      if (error) throw error;
+      return Number(count || 0);
+    },
+    async markNotificationRead(notificationId) {
+      must(await sb.from('marketplace_notifications').update({ read_at: new Date().toISOString() }).eq('id', notificationId));
+    },
+    async markChatNotificationsRead(chatId) {
+      must(await sb.from('marketplace_notifications').update({ read_at: new Date().toISOString() }).eq('chat_id', chatId).is('read_at', null));
+    },
+    async updateMyPresence() { return must(await sb.rpc('klb_update_my_presence')); },
     async myChats() {
       const id = await uid();
       const chats = must(await sb.from('marketplace_chats').select('*').order('created_at', { ascending: false }));
@@ -394,7 +410,7 @@
       return id;
     },
     async profileDetails(userId) {
-      const profile = must(await sb.from('profiles').select('id,username,role,status,bio,moderator_level,trading_disabled,created_at').eq('id', userId).single());
+      const profile = must(await sb.from('profiles').select('id,username,role,status,bio,moderator_level,trading_disabled,created_at,last_seen_at').eq('id', userId).single());
       const stats = must(await sb.rpc('marketplace_public_profile_stats', { p_user_id: userId }));
       const reviews = must(await sb.from('marketplace_reviews').select('id,order_id,reviewer_id,rating,comment,created_at')
         .eq('seller_id', userId).order('created_at', { ascending: false }).limit(50));
@@ -506,7 +522,7 @@
         if (target.role !== 'admin') must(await sb.rpc('admin_set_seller', { p_user: app.userId, p_approved: !!approve }));
       },
       async users() {
-        const rows = must(await sb.from('profiles').select('id,username,role,status,created_at').order('created_at', { ascending: false }).limit(500));
+        const rows = must(await sb.from('profiles').select('id,username,role,status,created_at,last_seen_at').order('created_at', { ascending: false }).limit(500));
         const ids = rows.map(r => r.id);
         const walletChunks = [];
         for (let i = 0; i < ids.length; i += 100) walletChunks.push(ids.slice(i, i + 100));
@@ -547,6 +563,20 @@
           target: names[r.target_user_id]?.username || r.target_user_id.slice(0, 8),
           targetRole: names[r.target_user_id]?.role || 'user'
         }));
+      },
+      async accountReportDealDetails(reportId) {
+        const report = must(await sb.from('marketplace_reports').select('*').eq('id', reportId).single());
+        if (!report.order_id) return { report, order: null, messages: [] };
+        const chat = must(await sb.from('marketplace_chats').select('*').eq('order_id', report.order_id).maybeSingle());
+        const order = must(await sb.from('marketplace_orders').select('*').eq('id', report.order_id).single());
+        const messages = chat ? must(await sb.from('marketplace_messages').select('id,sender_id,body,created_at').eq('chat_id', chat.id).order('created_at', { ascending: true }).limit(500)) : [];
+        const names = await profilesMap([report.reporter_id, report.target_user_id, order.buyer_id, order.seller_id, ...messages.map(m=>m.sender_id)]);
+        return { report, order, chat, buyer: names[order.buyer_id]?.username || 'Покупатель',
+          seller: names[order.seller_id]?.username || 'Продавец',
+          messages: messages.map(m=>({...m,sender:names[m.sender_id]?.username || 'Пользователь'})) };
+      },
+      async adminConfirmOrder(orderId, note='') {
+        return must(await sb.rpc('klb_admin_confirm_marketplace_order', { p_order_id: orderId, p_note: note }));
       },
       async marketplaceDisputes() {
         const rows = must(await sb.from('marketplace_disputes').select('*').order('created_at', { ascending: false }).limit(300));
