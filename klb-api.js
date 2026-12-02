@@ -29,6 +29,8 @@
     'Cannot buy your own listing': 'Нельзя купить собственное объявление.',
     'Invalid quantity': 'Некорректное количество товара.',
     'Order unavailable': 'Заказ не найден или у тебя нет к нему доступа.',
+    'Order cannot be force-completed': 'Эту сделку уже нельзя подтвердить: она завершена, возвращена или находится в споре.',
+    'Moderator level 2 required': 'Подтверждать сделки за покупателя может администратор или модератор 2 уровня.',
     'Order is not awaiting seller completion': 'Этот заказ уже обработан или не ожидает выполнения.',
     'Seller has not confirmed completion': 'Продавец ещё не подтвердил выполнение заказа.',
     'Escrow balance mismatch': 'Не удалось сверить удержанные средства. Обратись в поддержку.',
@@ -88,6 +90,19 @@
   };
   const must = ({ data, error }) => { if (error) throw error; return data; };
   const uid = async () => { const s = await B.session(); if (!s) throw new Error('Authentication required'); return s.user.id; };
+  // Telegram notification about a new chat message (buyer, seller or staff). Best-effort too.
+  const notifyChatMessage = async (messageId) => {
+    if (!messageId) return;
+    try {
+      const session = await B.session();
+      if (!session?.access_token) return;
+      const { error } = await sb.functions.invoke('telegram-chat-notify', {
+        body: { message_id: messageId },
+        headers: { Authorization: `Bearer ${session.access_token}` }
+      });
+      if (error) console.warn('KLB Telegram chat notification failed:', error);
+    } catch (error) { console.warn('KLB Telegram chat notification failed:', error); }
+  };
   // Telegram admin notifications are best-effort: they never roll back a successful marketplace action.
   const notifyAdmins = async (kind, recordId) => {
     if (!recordId) return null;
@@ -355,7 +370,18 @@
       const id = await uid();
       const clean = String(body || '').trim();
       if (!clean || clean.length > 4000) throw new Error('Сообщение должно содержать от 1 до 4000 символов.');
-      must(await sb.from('marketplace_messages').insert({ chat_id: chatId, sender_id: id, body: clean }));
+      const row = must(await sb.from('marketplace_messages').insert({ chat_id: chatId, sender_id: id, body: clean }).select('id').single());
+      void notifyChatMessage(row?.id);
+      return row;
+    },
+    // Presence + unread messages. All best-effort: the site works without the optional SQL update.
+    async heartbeat() { try { await sb.rpc('klb_heartbeat'); } catch (e) { /* optional */ } },
+    async userPresence(userId) {
+      try { const { data, error } = await sb.rpc('klb_user_presence', { p_user_id: userId }); return error ? null : data; } catch (e) { return null; }
+    },
+    async markChatRead(chatId) { try { await sb.rpc('klb_mark_chat_read', { p_chat_id: chatId }); } catch (e) { /* optional */ } },
+    async unreadChats() {
+      try { const { data, error } = await sb.rpc('klb_unread_chats'); return error || !Array.isArray(data) ? [] : data; } catch (e) { return []; }
     },
     async sellerCompleteOrder(orderId) {
       must(await sb.rpc('seller_complete_marketplace_order', { p_order_id: orderId }));
@@ -399,7 +425,9 @@
       const reviews = must(await sb.from('marketplace_reviews').select('id,order_id,reviewer_id,rating,comment,created_at')
         .eq('seller_id', userId).order('created_at', { ascending: false }).limit(50));
       const reviewers = await profilesMap(reviews.map(r => r.reviewer_id));
-      return { profile, stats, reviews: reviews.map(r => ({ ...r, reviewer: reviewers[r.reviewer_id]?.username || 'Пользователь' })) };
+      let presence = null;
+      try { const r = await sb.rpc('klb_user_presence', { p_user_id: userId }); presence = r.error ? null : r.data; } catch (e) { presence = null; }
+      return { profile, stats, presence, reviews: reviews.map(r => ({ ...r, reviewer: reviewers[r.reviewer_id]?.username || 'Пользователь' })) };
     },
     async updateMyBio(bio) {
       const id = await uid();
@@ -584,6 +612,12 @@
       },
       async resolveDispute(disputeId, approve, note = '') {
         must(await sb.rpc('klb_staff_resolve_dispute', { p_dispute_id: disputeId, p_approve: !!approve, p_note: note }));
+      },
+      async dealDetails(orderId) { return must(await sb.rpc('klb_staff_deal_details', { p_order_id: orderId })); },
+      async forceCompleteOrder(orderId, note = '') {
+        const r = must(await sb.rpc('klb_staff_force_complete_order', { p_order_id: orderId, p_note: note }));
+        void notifyChatMessage(r?.message_id);
+        return r;
       },
       async staffAccess() { return must(await sb.rpc('klb_staff_access')); },
       async moderatorHeartbeat(pageName='dashboard') { must(await sb.rpc('klb_moderator_heartbeat', { p_page: pageName })); },
