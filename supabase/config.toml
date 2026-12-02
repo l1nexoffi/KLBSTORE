@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.telegram-order-notify]
 verify_jwt = false
+
+[functions.telegram-chat-notify]
+verify_jwt = false
