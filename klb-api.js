@@ -388,6 +388,11 @@
     },
     async openDailyCase() { return must(await sb.rpc('klb_open_daily_case')); },
     async openGiftBox() { return must(await sb.rpc('klb_open_gift_box')); },
+    // Stage 2: seller badges, weekly top, purchase feed, live counters (KLB-REWARDS-2.sql). All best-effort.
+    async sellerBadges() { try { const { data, error } = await sb.rpc('klb_seller_badges'); return error ? null : data; } catch (e) { return null; } },
+    async topSellersWeek() { try { const { data, error } = await sb.rpc('klb_top_sellers_week'); return error ? null : data; } catch (e) { return null; } },
+    async recentPurchases() { try { const { data, error } = await sb.rpc('klb_recent_purchases'); return error ? null : data; } catch (e) { return null; } },
+    async siteStats() { try { const { data, error } = await sb.rpc('klb_site_stats'); return error ? null : data; } catch (e) { return null; } },
     // Presence + unread messages. All best-effort: the site works without the optional SQL update.
     async heartbeat() { try { await sb.rpc('klb_heartbeat'); } catch (e) { /* optional */ } },
     async userPresence(userId) {
@@ -627,6 +632,8 @@
       async resolveDispute(disputeId, approve, note = '') {
         must(await sb.rpc('klb_staff_resolve_dispute', { p_dispute_id: disputeId, p_approve: !!approve, p_note: note }));
       },
+      async verifyList() { return must(await sb.rpc('klb_admin_verify_list')); },
+      async setVerified(userId, on) { return must(await sb.rpc('klb_admin_set_verified', { p_user_id: userId, p_on: !!on })); },
       async pendingPrizes() { return must(await sb.rpc('klb_admin_pending_prizes')); },
       async deliverPrize(id, note = '') { return must(await sb.rpc('klb_admin_deliver_prize', { p_grant_id: id, p_note: note })); },
       async dealDetails(orderId) { return must(await sb.rpc('klb_staff_deal_details', { p_order_id: orderId })); },
