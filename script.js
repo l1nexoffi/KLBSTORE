@@ -1,5 +1,5 @@
 (()=>{
-window.KLBApp={modal,openChats,notify};
+window.KLBApp={modal,openChats,notify,getUser:()=>current,closeModal:()=>closeModal(),openLogin:()=>{try{$('#loginBtn').click()}catch(e){}}};
 const SB=window.KLBBackend&&window.KLBBackend.configured?window.KLBBackend:null;let walletBal=0,walletBonusBal=0,walletReserved=0,walletEscrow=0;
 const STORE='klb_users',SESSION='klb_current_user',SELLERS='klb_sellers',ORDERS='klb_orders',LISTINGS='klb_listings',FAV='klb_favorites',PENDING_CHAT='klb_pending_chat';
 let remoteFavoriteIds = new Set();

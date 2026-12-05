@@ -29,6 +29,14 @@
     'Cannot buy your own listing': 'Нельзя купить собственное объявление.',
     'Invalid quantity': 'Некорректное количество товара.',
     'Order unavailable': 'Заказ не найден или у тебя нет к нему доступа.',
+    'Daily case already opened': 'Сегодня кейс уже открыт. Возвращайся завтра!',
+    'Purchase required for daily case': 'Кейс откроется после твоей первой завершённой покупки.',
+    'Reward campaign disabled': 'Акция сейчас выключена.',
+    'Gift campaign is not active': 'Новогодняя акция сейчас не проходит.',
+    'Gift daily limit reached': 'Сегодня ты уже открыл максимум подарков. Продолжим завтра!',
+    'No gifts available': 'Подарков пока нет: сделай покупку от 300 ₽ и подтверди получение.',
+    'No prizes configured': 'Призы пока не настроены.',
+    'Prize not found or already delivered': 'Приз не найден или уже выдан.',
     'Order cannot be force-completed': 'Эту сделку уже нельзя подтвердить: она завершена, возвращена или находится в споре.',
     'Moderator level 2 required': 'Подтверждать сделки за покупателя может администратор или модератор 2 уровня.',
     'Order is not awaiting seller completion': 'Этот заказ уже обработан или не ожидает выполнения.',
@@ -374,6 +382,12 @@
       void notifyChatMessage(row?.id);
       return row;
     },
+    // Daily case + New Year gifts (KLB-REWARDS-1.sql).
+    async rewardsOverview() {
+      try { const { data, error } = await sb.rpc('klb_rewards_overview'); return error ? null : data; } catch (e) { return null; }
+    },
+    async openDailyCase() { return must(await sb.rpc('klb_open_daily_case')); },
+    async openGiftBox() { return must(await sb.rpc('klb_open_gift_box')); },
     // Presence + unread messages. All best-effort: the site works without the optional SQL update.
     async heartbeat() { try { await sb.rpc('klb_heartbeat'); } catch (e) { /* optional */ } },
     async userPresence(userId) {
@@ -613,6 +627,8 @@
       async resolveDispute(disputeId, approve, note = '') {
         must(await sb.rpc('klb_staff_resolve_dispute', { p_dispute_id: disputeId, p_approve: !!approve, p_note: note }));
       },
+      async pendingPrizes() { return must(await sb.rpc('klb_admin_pending_prizes')); },
+      async deliverPrize(id, note = '') { return must(await sb.rpc('klb_admin_deliver_prize', { p_grant_id: id, p_note: note })); },
       async dealDetails(orderId) { return must(await sb.rpc('klb_staff_deal_details', { p_order_id: orderId })); },
       async forceCompleteOrder(orderId, note = '') {
         const r = must(await sb.rpc('klb_staff_force_complete_order', { p_order_id: orderId, p_note: note }));
