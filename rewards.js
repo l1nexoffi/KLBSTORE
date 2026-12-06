@@ -121,7 +121,7 @@
       <div class="rw-stage" id="rwStage">${d.today_grant ? resultCard(d.today_grant) : `<div class="rw-box-wrap">${box('#5b86ff', '#7b3dff', 'big')}<span class="rw-glow"></span></div>`}</div>
       <p class="rw-status" id="rwStatus">${status}</p>
       <button type="button" class="rw-open" id="rwOpen" ${disabled ? 'disabled' : ''}>${disabled ? 'Уже открыт' : 'Открыть кейс бесплатно'}</button>
-      <details class="rw-details"><summary>Шансы и правила</summary>${oddsList(d.odds)}
+      <details class="rw-details"><summary>Шансы и правила</summary><p class="rw-rules"><a href="help.html#promo" target="_blank" rel="noopener">Полные правила акций →</a></p>${oddsList(d.odds)}
         <p class="rw-rules">Кейс бесплатный, открывается 1 раз в сутки (граница дня по Москве). Шансы выше показаны для твоего следующего открытия. Денежные призы зачисляются на бонусный баланс: им можно оплатить покупки, вывести нельзя. Скидка выдаётся промокодом на одно использование на 14 дней. Подписки и товары выдаёт администрация вручную. Администрация вправе отказать в призе при накрутке и мультиаккаунтах.</p></details>
       <h4 class="rw-h">Мои призы</h4>${historyHtml(data.recent)}</div>`);
     wireCopy(document);
@@ -161,7 +161,7 @@
       <p class="rw-status" id="rwGStatus">${left}</p>
       <div class="rw-gifts" id="rwGifts">${boxes}</div>
       <div class="rw-stage" id="rwGStage" hidden></div>
-      <details class="rw-details"><summary>Шансы и правила</summary>${oddsList(g.odds)}
+      <details class="rw-details"><summary>Шансы и правила</summary><p class="rw-rules"><a href="help.html#promo" target="_blank" rel="noopener">Полные правила акций →</a></p>${oddsList(g.odds)}
         <p class="rw-rules">Подарок даётся за каждую завершённую покупку на сумму от ${money(g.min_purchase)}, не больше ${g.max_per_day} подарков в сутки. Цена товара из-за подарка не меняется, платить за подарок не нужно. Приз определяет система по указанным шансам, а не выбор коробки. Денежные призы зачисляются на бонусный баланс: им можно оплатить покупки, вывести нельзя. Скидка выдаётся промокодом на одно использование на 14 дней. Подписки и товары выдаёт администрация вручную. Администрация вправе отказать в призе при накрутке заказов и мультиаккаунтах.</p></details>
       <h4 class="rw-h">Мои призы</h4>${historyHtml(data.recent)}</div>`);
     const row = $('#rwGifts');

@@ -147,3 +147,5 @@
 .klb-sw.on{background:linear-gradient(90deg,#3d63ff,#35d3ff)}.klb-sw.on i{transform:translateX(22px)}
 #wzKeys,#kkKeys{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.5;width:100%;margin-top:6px}
 .klb-keys .primary-action{width:100%;margin-top:12px}
+
+.footer-help{color:inherit;opacity:.75;text-decoration:none}.footer-help:hover{opacity:1}

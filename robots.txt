@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-login.html
+Sitemap: https://l1nexoffi.github.io/KLBSTORE/sitemap.xml
