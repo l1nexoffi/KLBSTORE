@@ -29,6 +29,7 @@
     'Cannot buy your own listing': 'Нельзя купить собственное объявление.',
     'Invalid quantity': 'Некорректное количество товара.',
     'Order unavailable': 'Заказ не найден или у тебя нет к нему доступа.',
+    'Referral code not found': 'Реферальный код не найден.', 'You cannot invite yourself': 'Нельзя пригласить самого себя.', 'Referral is only for new buyers': 'Код действует только для новых покупателей.', 'Giveaway is closed': 'Розыгрыш уже закрыт.', 'Account is blocked': 'Аккаунт заблокирован.', 'Title and prize are required': 'Укажи название и приз.', 'End date must be in the future': 'Дата окончания должна быть в будущем.',
     'Daily case already opened': 'Сегодня кейс уже открыт. Возвращайся завтра!',
     'Purchase required for daily case': 'Кейс откроется после твоей первой завершённой покупки.',
     'Reward campaign disabled': 'Акция сейчас выключена.',
@@ -393,6 +394,15 @@
     async topSellersWeek() { try { const { data, error } = await sb.rpc('klb_top_sellers_week'); return error ? null : data; } catch (e) { return null; } },
     async recentPurchases() { try { const { data, error } = await sb.rpc('klb_recent_purchases'); return error ? null : data; } catch (e) { return null; } },
     async siteStats() { try { const { data, error } = await sb.rpc('klb_site_stats'); return error ? null : data; } catch (e) { return null; } },
+    // Stage 3: referrals, notices, giveaways, seller statistics (KLB-REWARDS-3.sql). Best-effort reads.
+    async myReferral() { try { const { data, error } = await sb.rpc('klb_my_referral'); return error ? null : data; } catch (e) { return null; } },
+    async applyReferral(code) { try { const { data, error } = await sb.rpc('klb_apply_referral', { p_code: code }); return error ? { ok: false, reason: error.message } : data; } catch (e) { return { ok: false }; } },
+    async myNotices() { try { const { data, error } = await sb.rpc('klb_my_notices'); return error ? null : data; } catch (e) { return null; } },
+    async markNoticesRead() { try { await sb.rpc('klb_mark_notices_read'); } catch (e) { /* optional */ } },
+    async giveaways() { try { const { data, error } = await sb.rpc('klb_giveaways_list'); return error ? null : data; } catch (e) { return null; } },
+    async joinGiveaway(id) { return must(await sb.rpc('klb_join_giveaway', { p_id: id })); },
+    async trackViews(ids) { try { await sb.rpc('klb_track_views', { p_ids: ids }); } catch (e) { /* optional */ } },
+    async sellerStats(days = 30) { return must(await sb.rpc('klb_seller_stats', { p_days: days })); },
     // Presence + unread messages. All best-effort: the site works without the optional SQL update.
     async heartbeat() { try { await sb.rpc('klb_heartbeat'); } catch (e) { /* optional */ } },
     async userPresence(userId) {
@@ -632,6 +642,10 @@
       async resolveDispute(disputeId, approve, note = '') {
         must(await sb.rpc('klb_staff_resolve_dispute', { p_dispute_id: disputeId, p_approve: !!approve, p_note: note }));
       },
+      async giveaways() { return must(await sb.rpc('klb_admin_giveaways')); },
+      async createGiveaway(title, prize, description, endsAt, winners) { return must(await sb.rpc('klb_admin_create_giveaway', { p_title: title, p_prize: prize, p_description: description || '', p_ends_at: endsAt, p_winners: winners })); },
+      async drawGiveaway(id) { return must(await sb.rpc('klb_admin_draw_giveaway', { p_id: id })); },
+      async cancelGiveaway(id) { return must(await sb.rpc('klb_admin_cancel_giveaway', { p_id: id })); },
       async verifyList() { return must(await sb.rpc('klb_admin_verify_list')); },
       async setVerified(userId, on) { return must(await sb.rpc('klb_admin_set_verified', { p_user_id: userId, p_on: !!on })); },
       async pendingPrizes() { return must(await sb.rpc('klb_admin_pending_prizes')); },
