@@ -3,7 +3,8 @@
 (function () {
   'use strict';
   const SB = window.KLBBackend, APP = window.KLBApp;
-  if (!SB || !APP || !SB.myReferral) return;
+  if (!SB || !APP) return;
+  const call = (n, ...a) => (typeof SB[n] === 'function' ? SB[n](...a) : Promise.resolve(null));
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => Number(n || 0).toLocaleString('ru-RU') + ' ₽';
@@ -22,7 +23,7 @@
   async function applyPendingRef() {
     const code = store.get('klb_ref');
     if (!code || !APP.getUser()) return;
-    const r = await SB.applyReferral(code);
+    const r = await call('applyReferral', code);
     store.del('klb_ref');
     if (r && r.ok) APP.notify('Приглашение принято! После первой покупки от 300 ₽ вы с другом получите бонус.');
   }
@@ -58,7 +59,7 @@
 
   /* ---------- реферальная программа ---------- */
   async function openReferral() {
-    const r = await SB.myReferral();
+    const r = await call('myReferral');
     if (!r) return APP.notify('Реферальная программа пока недоступна');
     const link = `${location.origin}${location.pathname}?ref=${r.code}`;
     APP.modal('Пригласи друга', `<div class="p3-ref">
@@ -72,7 +73,7 @@
     const f = $('#p3CodeForm');
     if (f) f.onsubmit = async (e) => {
       e.preventDefault();
-      const res = await SB.applyReferral(f.elements.code.value);
+      const res = await call('applyReferral', f.elements.code.value);
       if (res && res.ok) { APP.notify('Код принят!'); openReferral(); }
       else $('#p3CodeErr').textContent = res && res.reason === 'already' ? 'Ты уже использовал приглашение.' : (SB.ruError ? SB.ruError({ message: res && res.reason }) : 'Код не подходит');
     };
@@ -85,7 +86,7 @@
     return d ? `${d} д ${h % 24} ч` : `${h} ч ${Math.floor((ms % 3600e3) / 60e3)} мин`;
   };
   async function openGiveaways() {
-    giveaways = (await SB.giveaways()) || giveaways; paintStrip();
+    giveaways = (await call('giveaways')) || giveaways; paintStrip();
     const list = giveaways.length ? giveaways.map((g) => `<article class="p3-gw ${g.status}">
       <div class="p3-gwh"><b>${esc(g.title)}</b><span class="p3-gwp">🎁 ${esc(g.prize)}</span></div>
       ${g.description ? `<p>${esc(g.description)}</p>` : ''}
@@ -97,7 +98,7 @@
     document.querySelectorAll('[data-join]').forEach((b) => b.addEventListener('click', async () => {
       if (!APP.getUser()) { APP.notify('Войди в аккаунт, чтобы участвовать'); return APP.openLogin(); }
       b.disabled = true;
-      try { await SB.joinGiveaway(b.dataset.join); APP.notify('Ты участвуешь в розыгрыше!'); openGiveaways(); }
+      try { await call('joinGiveaway', b.dataset.join); APP.notify('Ты участвуешь в розыгрыше!'); openGiveaways(); }
       catch (err) { APP.notify(SB.ruError ? SB.ruError(err) : 'Не получилось'); b.disabled = false; }
     }));
   }
@@ -105,7 +106,7 @@
   /* ---------- уведомления ---------- */
   async function loadNotices(first) {
     if (!APP.getUser()) { notices = []; paintStrip(); return; }
-    const n = await SB.myNotices(); if (!Array.isArray(n)) return;
+    const n = await call('myNotices'); if (!Array.isArray(n)) return;
     notices = n;
     const seen = new Set((store.get('klb_notice_seen') || '').split(',').filter(Boolean));
     const fresh = n.filter((x) => !x.is_read && !seen.has(x.id));
@@ -119,7 +120,7 @@
     await loadNotices();
     const ico = { price_drop: '📉', referral: '👥', giveaway: '🏆' };
     APP.modal('Уведомления', notices.length ? `<div class="p3-nlist">${notices.map((n) => `<article class="p3-n ${n.is_read ? '' : 'new'}"><span>${ico[n.kind] || '🔔'}</span><div><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${new Date(n.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div></article>`).join('')}</div>` : '<p class="modal-lead">Пока ничего нет. Мы сообщим, если цена товара из избранного снизится.</p>');
-    if (notices.some((n) => !n.is_read)) { await SB.markNoticesRead(); notices = notices.map((n) => ({ ...n, is_read: true })); paintStrip(); }
+    if (notices.some((n) => !n.is_read)) { await call('markNoticesRead'); notices = notices.map((n) => ({ ...n, is_read: true })); paintStrip(); }
   }
 
   /* ---------- просмотры товаров (для статистики продавца) ---------- */
@@ -143,13 +144,13 @@
     if (!queue.size) return;
     const seen = seenSet(), ids = [...queue].filter((i) => !seen.has(i)).slice(0, 40);
     queue.clear(); if (!ids.length) return;
-    ids.forEach((i) => seen.add(i)); saveSeen(seen); SB.trackViews(ids);
+    ids.forEach((i) => seen.add(i)); saveSeen(seen); call('trackViews', ids);
   }, 4000);
 
   /* ---------- статистика продавца ---------- */
   async function openStats(days) {
     try {
-      const s = await SB.sellerStats(days);
+      const s = await call('sellerStats', days);
       APP.modal('Статистика продавца', `<div class="p3-stats">
         <div class="p3-tabs">${[7, 30, 90].map((d) => `<button type="button" class="${d === s.days ? 'on' : ''}" data-days="${d}">${d} дн</button>`).join('')}</div>
         <div class="p3-grid"><div><b>${Number(s.views).toLocaleString('ru-RU')}</b><span>просмотров</span></div><div><b>${Number(s.sales)}</b><span>продаж</span></div><div><b>${money(s.revenue)}</b><span>выручка (без комиссии)</span></div><div><b>${s.sales ? money(s.avg_check) : '—'}</b><span>средний чек</span></div></div>
@@ -173,7 +174,7 @@
   async function tick() {
     const u = APP.getUser(), key = u ? u.id || u.username : null;
     if (key !== lastUser) { lastUser = key; if (u) applyPendingRef(); }
-    giveaways = (await SB.giveaways()) || giveaways;
+    giveaways = (await call('giveaways')) || giveaways;
     await loadNotices();
     paintStrip();
   }
