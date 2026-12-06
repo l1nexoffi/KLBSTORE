@@ -7,7 +7,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => Number(n || 0).toLocaleString('ru-RU') + ' ₽';
-  let badges = {}, top = [], feed = [], stats = null, feedIdx = 0;
+  let badges = {}, top = [], feed = [], stats = null, feedIdx = 0, autoIds = new Set();
 
   const pluralRu = (n, f) => { n = Math.abs(n) % 100; const m = n % 10; return n > 10 && n < 20 ? f[2] : m > 1 && m < 5 ? f[1] : m === 1 ? f[0] : f[2]; };
   const ago = (iso) => {
@@ -35,6 +35,9 @@
       c.querySelectorAll('.sb-row').forEach((x) => x.remove());
       const html = badgeHtml(badges[id]);
       c.dataset.sbDone = '1'; c.dataset.sbV = String(badges.__v || 0);
+      c.querySelectorAll('.sb-auto').forEach((x) => x.remove());
+      const pid = c.querySelector('[data-product]') && c.querySelector('[data-product]').dataset.product;
+      if (pid && autoIds.has(pid)) c.querySelector('.product-seller, h3')?.insertAdjacentHTML('afterend', '<div class="sb-row sb-auto"><span class="sb sb-fast">⚡ Автовыдача</span></div>');
       if (!html) return;
       const anchor = c.querySelector('.product-seller') || c.querySelector('h3');
       if (anchor) anchor.insertAdjacentHTML('afterend', html);
@@ -71,8 +74,10 @@
   }
 
   async function loadAll() {
-    const [b, t, f, s] = await Promise.all([SB.sellerBadges(), SB.topSellersWeek(), SB.recentPurchases(), SB.siteStats()]);
-    if (Array.isArray(b)) { const m = { __v: Date.now() }; b.forEach((x) => { m[x.seller_id] = x; }); badges = m; }
+    const [b, t, f, s, ai] = await Promise.all([SB.sellerBadges(), SB.topSellersWeek(), SB.recentPurchases(), SB.siteStats(), SB.autoListingIds ? SB.autoListingIds() : null]);
+    if (Array.isArray(ai)) autoIds = new Set(ai);
+    badges.__v = Date.now();
+    if (Array.isArray(b)) { const m = {}; b.forEach((x) => { m[x.seller_id] = x; }); badges = m; }
     top = Array.isArray(t) ? t : []; feed = Array.isArray(f) ? f : []; stats = s && typeof s === 'object' ? s : null;
     paintBoard(); decorate();
   }

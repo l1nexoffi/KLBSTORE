@@ -29,6 +29,7 @@
     'Cannot buy your own listing': 'Нельзя купить собственное объявление.',
     'Invalid quantity': 'Некорректное количество товара.',
     'Order unavailable': 'Заказ не найден или у тебя нет к нему доступа.',
+    'Add at least one key': 'Добавь хотя бы один ключ.', 'Maximum 30 keys at a time': 'Максимум 30 ключей за раз.', 'Key is too long': 'Ключ слишком длинный (до 1000 символов).', 'Listing unavailable': 'Товар недоступен.',
     'Referral code not found': 'Реферальный код не найден.', 'You cannot invite yourself': 'Нельзя пригласить самого себя.', 'Referral is only for new buyers': 'Код действует только для новых покупателей.', 'Giveaway is closed': 'Розыгрыш уже закрыт.', 'Account is blocked': 'Аккаунт заблокирован.', 'Title and prize are required': 'Укажи название и приз.', 'End date must be in the future': 'Дата окончания должна быть в будущем.',
     'Daily case already opened': 'Сегодня кейс уже открыт. Возвращайся завтра!',
     'Purchase required for daily case': 'Кейс откроется после твоей первой завершённой покупки.',
@@ -389,6 +390,10 @@
     },
     async openDailyCase() { return must(await sb.rpc('klb_open_daily_case')); },
     async openGiftBox() { return must(await sb.rpc('klb_open_gift_box')); },
+    // Auto-delivery of keys (KLB-AUTODELIVERY.sql)
+    async listingKeysGet(id) { return must(await sb.rpc('klb_listing_keys_get', { p_listing_id: id })); },
+    async saveListingKeys(id, keys, enabled) { return must(await sb.rpc('klb_listing_keys_save', { p_listing_id: id, p_keys: keys, p_enabled: !!enabled })); },
+    async autoListingIds() { try { const { data, error } = await sb.rpc('klb_auto_listing_ids'); return error ? null : data; } catch (e) { return null; } },
     // Stage 2: seller badges, weekly top, purchase feed, live counters (KLB-REWARDS-2.sql). All best-effort.
     async sellerBadges() { try { const { data, error } = await sb.rpc('klb_seller_badges'); return error ? null : data; } catch (e) { return null; } },
     async topSellersWeek() { try { const { data, error } = await sb.rpc('klb_top_sellers_week'); return error ? null : data; } catch (e) { return null; } },
