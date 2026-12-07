@@ -28,6 +28,9 @@
     'Not enough stock': 'Недостаточно товара в наличии.',
     'Cannot buy your own listing': 'Нельзя купить собственное объявление.',
     'Invalid quantity': 'Некорректное количество товара.',
+    'Warranty period expired': 'Срок гарантии на этот товар истёк — спор открыть нельзя.',
+    'Review unavailable': 'Отзыв недоступен.', 'Reply unavailable': 'Ответить на этот отзыв нельзя (уже есть ответ).',
+    'Reply must contain 2 to 500 characters': 'Ответ: от 2 до 500 символов.', 'Invalid photo url': 'Некорректная ссылка на фото.',
     'Order unavailable': 'Заказ не найден или у тебя нет к нему доступа.',
     'Add at least one key': 'Добавь хотя бы один ключ.', 'Maximum 30 keys at a time': 'Максимум 30 ключей за раз.', 'Key is too long': 'Ключ слишком длинный (до 1000 символов).', 'Listing unavailable': 'Товар недоступен.',
     'Referral code not found': 'Реферальный код не найден.', 'You cannot invite yourself': 'Нельзя пригласить самого себя.', 'Referral is only for new buyers': 'Код действует только для новых покупателей.', 'Giveaway is closed': 'Розыгрыш уже закрыт.', 'Account is blocked': 'Аккаунт заблокирован.', 'Title and prize are required': 'Укажи название и приз.', 'End date must be in the future': 'Дата окончания должна быть в будущем.',
@@ -428,6 +431,14 @@
         p_order_id: orderId, p_rating: Number(rating), p_comment: String(comment || '').trim()
       }));
     },
+    async tgPrefs() { const r = await sb.rpc('klb_tg_prefs_get'); return r.error ? null : r.data; },
+    async tgSetReminders(on) { must(await sb.rpc('klb_tg_set_reminders', { p_on: !!on })); },
+    async reviewSetPhoto(reviewId, url) { must(await sb.rpc('klb_review_set_photo', { p_review_id: reviewId, p_url: url })); },
+    async reviewReply(reviewId, text) { must(await sb.rpc('klb_review_reply', { p_review_id: reviewId, p_text: String(text || '').trim() })); },
+    async listingReviews(listingId, limit = 5) { const r = await sb.rpc('klb_listing_reviews', { p_listing_id: listingId, p_limit: limit }); return r.error ? [] : (r.data || []); },
+    async listingFlags() { const r = await sb.rpc('klb_listing_flags'); return r.error ? null : (r.data || []); },
+    async trustInfo() { const r = await sb.rpc('klb_trust_info'); return r.error ? null : r.data; },
+    async refundOverdue() { const r = await sb.rpc('klb_refund_overdue_orders'); return r.error ? 0 : (r.data || 0); },
     async createDispute(orderId, reason, evidencePath = null) {
       const id = must(await sb.rpc('create_marketplace_dispute', {
         p_order_id: orderId, p_reason: String(reason || '').trim(), p_evidence_path: evidencePath
@@ -456,8 +467,11 @@
     async profileDetails(userId) {
       const profile = must(await sb.from('profiles').select('id,username,role,status,bio,moderator_level,trading_disabled,created_at').eq('id', userId).single());
       const stats = must(await sb.rpc('marketplace_public_profile_stats', { p_user_id: userId }));
-      const reviews = must(await sb.from('marketplace_reviews').select('id,order_id,reviewer_id,rating,comment,created_at')
-        .eq('seller_id', userId).order('created_at', { ascending: false }).limit(50));
+      let rv = await sb.from('marketplace_reviews').select('id,order_id,reviewer_id,rating,comment,created_at,photo_url,seller_reply,seller_replied_at')
+        .eq('seller_id', userId).order('created_at', { ascending: false }).limit(50);
+      if (rv.error) rv = await sb.from('marketplace_reviews').select('id,order_id,reviewer_id,rating,comment,created_at')
+        .eq('seller_id', userId).order('created_at', { ascending: false }).limit(50);
+      const reviews = must(rv);
       const reviewers = await profilesMap(reviews.map(r => r.reviewer_id));
       let presence = null;
       try { const r = await sb.rpc('klb_user_presence', { p_user_id: userId }); presence = r.error ? null : r.data; } catch (e) { presence = null; }

@@ -28,6 +28,13 @@
     if (r && r.ok) APP.notify('Приглашение принято! После первой покупки от 300 ₽ вы с другом получите бонус.');
   }
 
+  try { // ссылка из Telegram: ?notices=1
+    if (new URLSearchParams(location.search).get('notices') === '1') {
+      history.replaceState(null, '', location.pathname);
+      setTimeout(() => { if (APP.getUser()) openNotices(); }, 2800);
+    }
+  } catch (e) { /* ignore */ }
+
   /* ---------- блок кнопок на главной ---------- */
   function ensureStrip() {
     let el = $('#perksStrip');
@@ -61,7 +68,7 @@
   async function openReferral() {
     const r = await call('myReferral');
     if (!r) return APP.notify('Реферальная программа пока недоступна');
-    const link = `${location.origin}${location.pathname}?ref=${r.code}`;
+    const link = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}ref.html?ref=${r.code}`;
     APP.modal('Пригласи друга', `<div class="p3-ref">
       <p class="modal-lead">Друг регистрируется по твоей ссылке и делает первую покупку от ${money(r.min_purchase)}. После подтверждения сделки бонусы получаете оба: <b>ты ${money(r.bonus_referrer)}</b>, <b>друг ${money(r.bonus_friend)}</b> на бонусный баланс.</p>
       <div class="p3-code"><span>Твой код</span><b>${esc(r.code)}</b></div>
@@ -120,6 +127,19 @@
     await loadNotices();
     const ico = { price_drop: '📉', referral: '👥', giveaway: '🏆' };
     APP.modal('Уведомления', notices.length ? `<div class="p3-nlist">${notices.map((n) => `<article class="p3-n ${n.is_read ? '' : 'new'}"><span>${ico[n.kind] || '🔔'}</span><div><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${new Date(n.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div></article>`).join('')}</div>` : '<p class="modal-lead">Пока ничего нет. Мы сообщим, если цена товара из избранного снизится.</p>');
+    const pr = await call('tgPrefs');
+    if (pr) {
+      const box = document.createElement('label');
+      box.className = 'p3-tgpref';
+      box.innerHTML = pr.linked
+        ? `<input type="checkbox" ${pr.reminders ? 'checked' : ''}><span>Напоминания в Telegram (серия кейса, снижение цен)</span>`
+        : '<span>Привяжи Telegram в профиле — и мы напомним о кейсе и скидках.</span>';
+      const host = document.querySelector('.modal-body, .modal-content, .modal') || document.body;
+      const list = host.querySelector('.p3-nlist') || host.querySelector('.modal-lead');
+      if (list) list.insertAdjacentElement('afterend', box); else host.appendChild(box);
+      const cb = box.querySelector('input');
+      if (cb) cb.onchange = async () => { try { await call('tgSetReminders', cb.checked); APP.notify(cb.checked ? 'Напоминания включены' : 'Напоминания выключены'); } catch (e) { cb.checked = !cb.checked; } };
+    }
     if (notices.some((n) => !n.is_read)) { await call('markNoticesRead'); notices = notices.map((n) => ({ ...n, is_read: true })); paintStrip(); }
   }
 

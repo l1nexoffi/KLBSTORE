@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1230"><title>Тебя пригласили в KLB STORE — бонус на первую покупку</title>
+<meta name="description" content="Зарегистрируйся по приглашению друга и получи бонус на баланс после первой покупки. Безопасные сделки, гарантия и автовозврат.">
+<meta property="og:title" content="Тебя пригласили в KLB STORE"><meta property="og:description" content="Бонус на баланс после первой покупки — тебе и другу."><meta property="og:image" content="og.png"><meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#1d3a9a55,transparent),#0a1230;color:#eaf0ff}
+main{max-width:460px;margin:0 auto;padding:28px 16px calc(32px + env(safe-area-inset-bottom))}
+.logo{font-weight:800;letter-spacing:.04em;font-size:15px;color:#8fb0ff}.logo span{color:#fff}
+h1{font-size:30px;line-height:1.1;margin:22px 0 10px}p{color:#b8c6ee;line-height:1.5;margin:0 0 14px}
+.gift{margin:18px 0;padding:20px;border-radius:20px;background:linear-gradient(135deg,#3d63ff,#7b3dff);text-align:center;box-shadow:0 12px 40px #3d63ff44}
+.gift .big{font-size:44px}.gift b{display:block;font-size:20px;margin-top:6px}.gift small{opacity:.85}
+.code{display:flex;justify-content:space-between;align-items:center;margin:14px 0;padding:12px 16px;border-radius:14px;border:1px dashed #3a55b8;background:#0f1a3c}
+.code span{font-size:13px;color:#9fb0d8}.code b{font-size:20px;letter-spacing:.12em}
+ol{padding:0;margin:18px 0;list-style:none;counter-reset:s}li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;color:#cfdcff}
+li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:#162350;border:1px solid #2b3d78;display:grid;place-items:center;font-weight:700;font-size:14px}
+.btn{display:block;text-align:center;text-decoration:none;background:#3d63ff;color:#fff;font-weight:700;padding:16px;border-radius:14px;font-size:17px;margin-top:20px}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.perks div{padding:12px;border-radius:14px;background:#0f1a3c;border:1px solid #243468;font-size:13px;color:#cfdcff}.perks b{display:block;color:#fff;margin-bottom:2px}
+small.note{display:block;margin-top:16px;color:#7f90bf;font-size:12px;text-align:center}
+</style></head><body><main>
+<div class="logo">KLB<span>STORE</span></div>
+<h1>Тебя пригласил друг 🎁</h1>
+<p>Зарегистрируйся по этой ссылке, сделай первую покупку — и вы оба получите бонус на баланс.</p>
+<div class="gift"><div class="big">🎁</div><b>Бонус тебе и другу</b><small>начисляется после подтверждения первой сделки</small></div>
+<div class="code" id="codeBox" hidden><span>Код приглашения</span><b id="code"></b></div>
+<ol><li>Нажми кнопку и создай аккаунт — код подставится сам</li><li>Выбери товар и оплати с баланса</li><li>Подтверди получение — бонус придёт вам обоим</li></ol>
+<a class="btn" id="go" href="index.html">Получить бонус</a>
+<div class="perks"><div><b>🛡 Гарантия</b>Срок гарантии указан у каждого товара</div><div><b>⏱ Автовозврат</b>Не выдали вовремя — вернём деньги</div><div><b>⚡ Автовыдача</b>Ключи приходят мгновенно</div><div><b>🎁 Кейс каждый день</b>Бесплатные призы</div></div>
+<small class="note">Бонусные средства тратятся на покупки на сайте и не выводятся.</small>
+</main>
+<script>
+(function(){var c=(new URLSearchParams(location.search).get('ref')||'').toUpperCase();
+if(/^[A-Z0-9]{4,16}$/.test(c)){try{localStorage.setItem('klb_ref',c)}catch(e){}document.getElementById('code').textContent=c;document.getElementById('codeBox').hidden=false;document.getElementById('go').href='index.html?ref='+c}})();
+</script></body></html>

@@ -200,6 +200,13 @@
     setInterval(() => { // живой обратный отсчёт на главной
       if (data && data.daily && data.daily.reason === 'claimed') { const sub = $('#rwDailySub'); if (sub) sub.textContent = `Следующий кейс через ${fmtLeft(data.daily.next_open_at)}`; }
     }, 1000);
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get('case') === '1') {
+        history.replaceState(null, '', location.pathname);
+        setTimeout(() => { if (APP.getUser()) openDaily(); else { APP.notify('Войди в аккаунт, чтобы открыть кейс'); if (APP.openLogin) APP.openLogin(); } }, 2500);
+      }
+    } catch (e) { /* ignore */ }
     window.addEventListener('klb-auth-changed', tick);
     document.addEventListener('click', (e) => { if (e.target.closest('#loginBtn,[data-profile],#authForm')) setTimeout(tick, 1500); });
   }

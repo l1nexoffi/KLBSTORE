@@ -149,3 +149,30 @@
 .klb-keys .primary-action{width:100%;margin-top:12px}
 
 .footer-help{color:inherit;opacity:.75;text-decoration:none}.footer-help:hover{opacity:1}
+
+/* ===== Доверие: гарантия, фото и ответы в отзывах ===== */
+.wz-warr{margin:12px 0}.wz-warr small{display:block;color:#9fb0d8;margin-bottom:6px}
+.wz-warr div{display:flex;flex-wrap:wrap;gap:6px}
+.wz-chip{border:1px solid #2b3d78;background:#0f1a3c;color:#cfdcff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
+.wz-chip.on{background:#3d63ff;border-color:#3d63ff;color:#fff}
+.rv-photo{display:inline-block;margin-top:8px}.rv-photo img{max-width:160px;max-height:120px;border-radius:10px;border:1px solid #2b3d78;object-fit:cover}
+.rv-reply{margin-top:8px;padding:8px 10px;border-left:3px solid #3d63ff;background:rgba(61,99,255,.1);border-radius:0 10px 10px 0}
+.rv-reply b{font-size:12px;color:#8fb0ff}.rv-reply p{margin:3px 0 0;font-size:13px}
+.rv-reply-form{display:grid;gap:8px;margin-top:8px}.rv-reply-form textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #2b3d78;background:#0b1330;color:#fff;padding:8px;font:inherit}
+.tr-seller{margin-top:8px;font-size:13px;color:#cfdcff}.tr-seller b{color:#ffd166}
+.tr-reviews{display:grid;gap:8px;margin-top:8px}
+.tr-rv{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px}
+.tr-rv span{color:#ffd166;margin-left:4px}.tr-rv p{margin:4px 0 0;color:#cfdcff}
+.tr-deals{opacity:.85}
+
+/* ===== Telegram-настройки, новинки ===== */
+.p3-tgpref{display:flex;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(61,99,255,.1);font-size:13px;color:#cfdcff}
+.p3-tgpref input{width:18px;height:18px;flex:none}
+.fr{margin:14px 0}.fr h3{margin:0 0 8px;font-size:17px}
+.fr-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.fr-card{flex:0 0 150px;scroll-snap-align:start;text-align:left;border:1px solid #243468;background:#0f1a3c;border-radius:14px;padding:0;overflow:hidden;color:#fff;font:inherit;cursor:pointer}
+.fr-img{height:84px;background:#162350 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:26px}
+.fr-card b{display:block;padding:8px 10px 0;font-size:13px;line-height:1.25;max-height:2.5em;overflow:hidden}
+.fr-card span{display:block;padding:4px 10px 10px;font-size:13px;color:#8fb0ff}
+.fr-new{position:absolute;margin:6px;padding:2px 7px;border-radius:999px;background:#3d63ff;font-size:11px}
+.fr-card{position:relative}
