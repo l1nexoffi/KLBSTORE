@@ -31,6 +31,10 @@
     'Warranty period expired': 'Срок гарантии на этот товар истёк — спор открыть нельзя.',
     'Review unavailable': 'Отзыв недоступен.', 'Reply unavailable': 'Ответить на этот отзыв нельзя (уже есть ответ).',
     'Reply must contain 2 to 500 characters': 'Ответ: от 2 до 500 символов.', 'Invalid photo url': 'Некорректная ссылка на фото.',
+    'Order cannot be cancelled': 'Сделку уже нельзя отменить: товар выдан или статус изменился.',
+    'Category other cannot be deleted': 'Категорию «Другое» удалять нельзя.',
+    'Invalid category slug': 'Код категории: латиница, цифры и дефис (например: minecraft).',
+    'Category name required': 'Укажи название категории.',
     'Order unavailable': 'Заказ не найден или у тебя нет к нему доступа.',
     'Add at least one key': 'Добавь хотя бы один ключ.', 'Maximum 30 keys at a time': 'Максимум 30 ключей за раз.', 'Key is too long': 'Ключ слишком длинный (до 1000 символов).', 'Listing unavailable': 'Товар недоступен.',
     'Referral code not found': 'Реферальный код не найден.', 'You cannot invite yourself': 'Нельзя пригласить самого себя.', 'Referral is only for new buyers': 'Код действует только для новых покупателей.', 'Giveaway is closed': 'Розыгрыш уже закрыт.', 'Account is blocked': 'Аккаунт заблокирован.', 'Title and prize are required': 'Укажи название и приз.', 'End date must be in the future': 'Дата окончания должна быть в будущем.',
@@ -420,6 +424,8 @@
     async unreadChats() {
       try { const { data, error } = await sb.rpc('klb_unread_chats'); return error || !Array.isArray(data) ? [] : data; } catch (e) { return []; }
     },
+    async cancelOrder(orderId, reason = '') { return must(await sb.rpc('klb_cancel_order', { p_order_id: orderId, p_reason: reason })); },
+    async categories() { const r = await sb.rpc('klb_categories_list'); return r.error ? null : (r.data || []); },
     async sellerCompleteOrder(orderId) {
       must(await sb.rpc('seller_complete_marketplace_order', { p_order_id: orderId }));
     },
@@ -662,6 +668,9 @@
         must(await sb.rpc('klb_staff_resolve_dispute', { p_dispute_id: disputeId, p_approve: !!approve, p_note: note }));
       },
       async giveaways() { return must(await sb.rpc('klb_admin_giveaways')); },
+      async categories() { return must(await sb.rpc('klb_admin_categories')); },
+      async saveCategory(c) { must(await sb.rpc('klb_admin_category_save', { p_slug: c.slug, p_name: c.name, p_description: c.description || '', p_mark: c.mark || '', p_image_url: c.image_url || null, p_subs: c.subs || [], p_sort: Number(c.sort) || 100, p_active: c.active !== false })); },
+      async deleteCategory(slug) { return must(await sb.rpc('klb_admin_category_delete', { p_slug: slug })); },
       async createGiveaway(title, prize, description, endsAt, winners) { return must(await sb.rpc('klb_admin_create_giveaway', { p_title: title, p_prize: prize, p_description: description || '', p_ends_at: endsAt, p_winners: winners })); },
       async drawGiveaway(id) { return must(await sb.rpc('klb_admin_draw_giveaway', { p_id: id })); },
       async cancelGiveaway(id) { return must(await sb.rpc('klb_admin_cancel_giveaway', { p_id: id })); },

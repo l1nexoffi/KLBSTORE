@@ -1,5 +1,5 @@
 (()=>{
-window.KLBApp={modal,openChats,openWizard:()=>listingWizard(),openKeys:(i)=>keysModal(i),openProfile:(id)=>showPublicProfile(id),notify,getUser:()=>current,closeModal:()=>closeModal(),openLogin:()=>{try{$('#loginBtn').click()}catch(e){}}};
+window.KLBApp={modal,openChats,openWizard:()=>listingWizard(),openKeys:(i)=>keysModal(i),openProfile:(id)=>showPublicProfile(id),notify,getUser:()=>current,closeModal:()=>closeModal(),openLogin:()=>{try{$('#loginBtn').click()}catch(e){}},showDeals:()=>showDeals(),walletDialog:()=>walletDialog(),showProfile:()=>showProfile(),showFavorites:()=>showFavorites()};
 const SB=window.KLBBackend&&window.KLBBackend.configured?window.KLBBackend:null;let walletBal=0,walletBonusBal=0,walletReserved=0,walletEscrow=0;
 const STORE='klb_users',SESSION='klb_current_user',SELLERS='klb_sellers',ORDERS='klb_orders',LISTINGS='klb_listings',FAV='klb_favorites',PENDING_CHAT='klb_pending_chat';
 let remoteFavoriteIds = new Set();
@@ -24,6 +24,22 @@ const KLB_CATALOG_CATEGORIES = [
   {slug:'tiktok',name:'TikTok',mark:'♪',description:'Аккаунты и услуги продвижения TikTok',subs:[['accounts','Аккаунты'],['services','Услуги'],['other','Другое']]},
   {slug:'other',name:'Другое',mark:'＋',description:'Другие цифровые товары и услуги',subs:[['keys','Ключи и коды'],['accounts','Аккаунты'],['subscriptions','Подписки'],['services','Услуги'],['digital-goods','Цифровые товары'],['other','Другое']]}
 ];
+const catIconHtml=c=>c.image?`<img src="${esc(c.image)}" alt="" loading="lazy">`:esc(c.mark||String(c.name||'?')[0]);
+function renderRootCategories(){
+  const host=document.getElementById('rootCategoryList');if(!host)return;
+  const act=activeRootCategory||'all';
+  host.innerHTML=`<button class="category${act==='all'?' active':''}" data-root-category="all"><span class="cat-icon">✦</span><span class="category-copy"><b>Все товары</b><small>Вся витрина KLB</small></span></button>`+KLB_CATALOG_CATEGORIES.map(c=>`<button class="category${act===c.slug?' active':''}" data-root-category="${esc(c.slug)}"><span class="cat-icon${c.image?' has-img':''}">${catIconHtml(c)}</span><span class="category-copy"><b>${esc(c.name)}</b><small>${esc(c.description||'')}</small></span></button>`).join('');
+}
+async function loadCategories(){
+  try{
+    if(!SB||!SB.categories)return;
+    const list=await SB.categories();
+    if(!Array.isArray(list)||!list.length)return;
+    KLB_CATALOG_CATEGORIES.splice(0,KLB_CATALOG_CATEGORIES.length,...list.map(c=>({slug:c.slug,name:c.name,mark:c.mark||'',image:c.image_url||'',description:c.description||'',subs:(Array.isArray(c.subs)&&c.subs.length?c.subs:[['other','Другое']])})));
+    if(activeRootCategory&&!KLB_CATALOG_CATEGORIES.some(c=>c.slug===activeRootCategory)){activeRootCategory=null;activeSubcategory='all'}
+    renderRootCategories();setCatalogContext();
+  }catch(e){console.warn('Categories:',e)}
+}
 let activeRootCategory=null, activeSubcategory='all';
 const categoryForSlug=slug=>KLB_CATALOG_CATEGORIES.find(c=>c.slug===slug)||KLB_CATALOG_CATEGORIES.find(c=>c.slug==='other');
 const catalogSubcategoryName=(root,slug)=>categoryForSlug(root)?.subs.find(s=>s[0]===slug)?.[1]||'Другое';
@@ -454,9 +470,9 @@ function wzRender(){
   if(step==='start'){host.innerHTML=`<div class="wz-start"><div class="wz-art"><svg class="wz-mark" aria-hidden="true"><use href="#klb-mark"/></svg><span class="wz-pill p1">✓ Безопасные сделки</span><span class="wz-pill p2">Комиссия всего 5%</span><span class="wz-pill p3">Вывод на карту и СБП</span></div><h3 class="wz-hero">Зарабатывай на любимых играх и приложениях</h3><p class="wz-sub">Монетизируй игровые предметы, аккаунты, донат и цифровые товары в одном месте</p><button type="button" class="wz-next" data-act="next">Начать продажу</button></div>`;return}
   const pct=Math.round(s.i/(WZ_STEPS.length-1)*100);
   const title=step==='photo'?`Фото ${s.file?1:0}/1`:WZ_TITLES[step];
-  const chip=root&&s.i>=2?`<div class="wz-chip" data-root-category="${esc(root.slug)}"><span class="cat-icon">${esc(root.mark)}</span><div><b>${esc(root.name)}</b>${s.sub&&s.i>2?`<small>${esc(catalogSubcategoryName(root.slug,s.sub))}</small>`:''}</div><em class="wz-fee">5%</em></div>`:'';
+  const chip=root&&s.i>=2?`<div class="wz-chip" data-root-category="${esc(root.slug)}"><span class="cat-icon${root.image?' has-img':''}">${catIconHtml(root)}</span><div><b>${esc(root.name)}</b>${s.sub&&s.i>2?`<small>${esc(catalogSubcategoryName(root.slug,s.sub))}</small>`:''}</div><em class="wz-fee">5%</em></div>`:'';
   let body='';
-  if(step==='root'){body=`<label class="wz-search"><span>⌕</span><input id="wzSearch" type="search" placeholder="Поиск игр и приложений" autocomplete="off"></label><div class="category-list wz-grid" id="wzGrid">${KLB_CATALOG_CATEGORIES.map(c=>`<button type="button" class="category${s.root===c.slug?' active':''}" data-root-category="${esc(c.slug)}" data-wz-root="${esc(c.slug)}" data-name="${esc(c.name.toLowerCase())}"><span class="cat-icon">${esc(c.mark)}</span><span class="category-copy"><b>${esc(c.name)}</b></span></button>`).join('')}</div>`}
+  if(step==='root'){body=`<label class="wz-search"><span>⌕</span><input id="wzSearch" type="search" placeholder="Поиск игр и приложений" autocomplete="off"></label><div class="category-list wz-grid" id="wzGrid">${KLB_CATALOG_CATEGORIES.map(c=>`<button type="button" class="category${s.root===c.slug?' active':''}" data-root-category="${esc(c.slug)}" data-wz-root="${esc(c.slug)}" data-name="${esc(c.name.toLowerCase())}"><span class="cat-icon${c.image?' has-img':''}">${catIconHtml(c)}</span><span class="category-copy"><b>${esc(c.name)}</b></span></button>`).join('')}</div>`}
   else if(step==='sub'){body=`<div class="wz-list">${root.subs.map(([slug,label])=>`<button type="button" class="wz-row" data-sub="${esc(slug)}"><span class="wz-rt">${esc(label)}</span><em class="wz-fee">5%</em><i class="wz-radio${s.sub===slug?' on':''}"></i></button>`).join('')}</div>`}
   else if(step==='method'){body=`<div class="wz-list">${WZ_METHODS.map(([n,h])=>`<button type="button" class="wz-row two" data-method="${esc(n)}"><span class="wz-rt">${esc(n)}<small>${esc(h)}</small></span><em class="wz-fee">5%</em><i class="wz-radio${s.method===n?' on':''}"></i></button>`).join('')}</div>`}
   else if(step==='chars'){body=`${WZ_GAME_ROOTS.includes(s.root)?`<h4 class="wz-gh">Платформа</h4><div class="wz-chips">${WZ_PLATFORMS.map(p=>`<button type="button" class="wz-chipbtn${s.plat===p?' on':''}" data-plat="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}<h4 class="wz-gh">Регион</h4><div class="wz-chips">${WZ_REGIONS.map(p=>`<button type="button" class="wz-chipbtn${s.region===p?' on':''}" data-region="${esc(p)}">${esc(p)}</button>`).join('')}</div><p class="wz-hint">Необязательно, но так покупатели быстрее находят нужный товар.</p>`}
@@ -641,7 +657,7 @@ else if(buyer&&status==='seller_completed')action='<button class="primary-action
 else if(status==='completed')action='<p class="chat-complete-note">✓ Сделка завершена. Продавцу начислено '+Number(order.seller_net||0).toLocaleString('ru-RU')+' ₽ после комиссии 5%.</p>';
 else if(buyer&&status==='paid')action='<p class="modal-lead">Оплата получена площадкой и удерживается до подтверждения выполнения продавцом.</p>';
 else if(seller&&status==='seller_completed')action='<p class="modal-lead">Ожидаем подтверждения получения от покупателя. Оплата пока удерживается.</p>';
-else if(status==='refunded')action='<p class="chat-complete-note">Средства возвращены покупателю по решению администрации.</p>';
+else if(status==='refunded')action='<p class="chat-complete-note">Сделка закрыта, средства возвращены покупателю. Комиссия не удерживалась.</p>';
 if(chat.dispute?.status==='open')action+='<p class="chat-dispute-note">⚑ Спор открыт. Ожидайте решения администрации.</p>';
 else if(chat.dispute?.status==='approved')action+='<p class="chat-dispute-note">Спор удовлетворён администрацией. Средства возвращены покупателю.</p>';
 else if(chat.dispute?.status==='rejected')action+='<p class="chat-dispute-note">Администрация не выявила нарушений. Возврата средств нет.</p>';
@@ -658,6 +674,11 @@ $('#refreshChat').onclick=()=>openChat(chatId);$('#backToChats').onclick=()=>ope
 $('#chatSendForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,field=form.elements.body,button=form.querySelector('button'),body=field.value.trim();if(!body)return;button.disabled=true;try{await SB.sendChatMessage(chatId,body);await openChat(chatId)}catch(err){notify(SB.ruError(err));button.disabled=false}};
 if($('#sellerCompleteOrder'))$('#sellerCompleteOrder').onclick=async()=>{const button=$('#sellerCompleteOrder');button.disabled=true;try{await SB.sellerCompleteOrder(order.id);notify('Выполнение отмечено. Ожидаем подтверждения покупателя.');await openChat(chatId)}catch(e){notify(SB.ruError(e));button.disabled=false}};
 if($('#buyerConfirmOrder'))$('#buyerConfirmOrder').onclick=async()=>{if(!confirm('Подтверждаешь, что получил товар или услугу? После этого деньги будут перечислены продавцу, отменить подтверждение нельзя.'))return;const button=$('#buyerConfirmOrder');button.disabled=true;try{const result=await SB.confirmOrderReceived(order.id);await refreshWallet();notify(`Сделка завершена. Продавцу начислено ${Number(result.seller_net||0).toLocaleString('ru-RU')} ₽.`);await openChat(chatId)}catch(e){notify(SB.ruError(e));button.disabled=false}};
+if((buyer||seller)&&status==='paid'&&!chat.dispute&&SB.cancelOrder){
+  const shell=document.querySelector('#appModal .funpay-chat-shell')||document.querySelector('.funpay-chat-shell');
+  if(shell){shell.insertAdjacentHTML('beforeend',`<div class="cancel-deal-box"><button type="button" class="danger-action" id="cancelDealBtn">✕ Отменить сделку</button><small>${seller?'Не можешь выполнить заказ? Отмени сделку — покупатель сразу получит деньги обратно, комиссия не удерживается.':'Продавец ещё не выдал товар. Отмени сделку — деньги сразу вернутся на твой баланс.'}</small></div>`);
+    $('#cancelDealBtn').onclick=async()=>{if(!confirm('Отменить сделку? Деньги будут возвращены покупателю, сделка закроется. Это действие нельзя отменить.'))return;const b=$('#cancelDealBtn');b.disabled=true;try{await SB.cancelOrder(order.id);await refreshWallet();notify('Сделка отменена. Деньги возвращены покупателю.');await openChat(chatId)}catch(e){notify(SB.ruError(e));b.disabled=false}}}
+}
 if($('#chatLeaveReview'))$('#chatLeaveReview').onclick=()=>openReviewDialog(order.id,chatId);
 if($('#chatOpenDispute'))$('#chatOpenDispute').onclick=()=>openDisputeDialog(order.id,chatId);
 chatRefreshTimer=setInterval(()=>refreshChatLive(chatId,status),10000);
@@ -693,7 +714,7 @@ function favorites(){if(SB)return new Set(remoteFavoriteIds);const f=read(FAV,{}
 function setCatalogContext(){
   const context=$('#categoryContext'),title=$('#catalogTitle'),overline=$('#catalogOverline'),heroTitle=$('#categoryHeroTitle'),heroDescription=$('#categoryHeroDescription'),heroMark=$('#categoryHeroMark'),tabs=$('#subcategoryTabs');
   if(!activeRootCategory){context.hidden=true;title.textContent='Товары';overline.textContent='ВИТРИНА KLB';return}
-  const cat=categoryForSlug(activeRootCategory);context.hidden=false;heroTitle.textContent=cat.name;heroDescription.textContent=cat.description;heroMark.textContent=cat.mark;title.textContent=activeSubcategory==='all'?cat.name:catalogSubcategoryName(cat.slug,activeSubcategory);overline.textContent='КАТЕГОРИЯ KLB';
+  const cat=categoryForSlug(activeRootCategory);context.hidden=false;heroTitle.textContent=cat.name;heroDescription.textContent=cat.description;heroMark.innerHTML=catIconHtml(cat);title.textContent=activeSubcategory==='all'?cat.name:catalogSubcategoryName(cat.slug,activeSubcategory);overline.textContent='КАТЕГОРИЯ KLB';
   tabs.innerHTML=`<button type="button" class="subcategory-tab ${activeSubcategory==='all'?'active':''}" data-subcategory="all">Все товары</button>${cat.subs.map(([slug,label])=>`<button type="button" class="subcategory-tab ${activeSubcategory===slug?'active':''}" data-subcategory="${slug}">${esc(label)}</button>`).join('')}`;
 }
 function sortCatalog(list){
@@ -701,6 +722,7 @@ function sortCatalog(list){
   if(mode==='low')return list.sort((a,b)=>Number(a.price||0)-Number(b.price||0)||organicListingCompare(a,b));
   if(mode==='high')return list.sort((a,b)=>Number(b.price||0)-Number(a.price||0)||organicListingCompare(a,b));
   if(mode==='rating')return list.sort(organicListingCompare);
+  if(mode==='new')return list.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
   if(activeRootCategory)return arrangeCategoryListings(list);
   const store=list.filter(p=>p.is_store||p.seller==='KLB STORE');
   const sellers=list.filter(p=>!(p.is_store||p.seller==='KLB STORE')).sort(organicListingCompare);
@@ -709,24 +731,32 @@ function sortCatalog(list){
 function render(){
   const f=favorites();
   let list=products.filter(p=>(!activeRootCategory||String(p.catalog_category||'other')===activeRootCategory)&&(activeSubcategory==='all'||String(p.catalog_subcategory||'other')===activeSubcategory)&&(`${p.title} ${p.desc} ${p.seller||''}`.toLowerCase().includes(search.value.toLowerCase())));
+  {const mn=Number(($('#fMin')||{}).value),mx=Number(($('#fMax')||{}).value),st=$('#fStock')?$('#fStock').checked:false,au=$('#fAuto')?$('#fAuto').checked:false;const autoSet=window.KLBAutoIds||null;
+   list=list.filter(p=>(!(mn>0)||Number(p.price)>=mn)&&(!(mx>0)||Number(p.price)<=mx)&&(!st||Number(p.stock??1)>0)&&(!au||(autoSet&&autoSet.has(String(p.id)))))}
   list=sortCatalog(list);
   grid.innerHTML=list.map(p=>{
     const rating=Number(p.seller_rating||0),reviews=Number(p.seller_review_count||0),promoted=Number(p.promotion_rank)>0;
     const badge=promoted?'<span class="product-promotion-badge">ТОП КАТЕГОРИИ</span>':(p.is_store||p.seller==='KLB STORE'?'<span class="product-store-badge">KLB STORE</span>':'<span class="product-label">KLB</span>');
-    return `<article class="product-card" data-seller="${esc(p.seller_id||'')}"><div class="product-image">${badge}${p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:`<span class="placeholder-symbol">${esc(p.symbol||'✦')}</span>`}</div><div class="product-info"><div class="product-card-category">${esc(categoryForSlug(p.catalog_category).name)} · ${esc(catalogSubcategoryName(p.catalog_category,p.catalog_subcategory))}</div><h3>${esc(p.title)}</h3><p>${esc(p.desc||p.description||'Цифровой товар')}</p>${p.seller?`<small class="product-seller">${p.seller==='KLB STORE'?'Магазин KLB STORE':`Продавец: ${esc(p.seller)}`}</small>`:''}<div class="product-rating-line">${reviews?`<span>★ ${rating.toFixed(2)}</span><small>${reviews} отзывов продавца</small>`:'<small>Пока без отзывов</small>'}</div><div class="product-bottom"><span class="price">${Number(p.price||0).toLocaleString('ru-RU')} ₽</span><button class="buy-button" data-product="${esc(p.id)}">Купить</button><button class="heart-button ${f.has(String(p.id))?'is-favorite':''}" data-fav="${esc(p.id)}" aria-label="В избранное">${f.has(String(p.id))?'♥':'♡'}</button></div></div></article>`;
+    return `<article class="product-card" data-seller="${esc(p.seller_id||'')}"><div class="product-image">${badge}${window.KLBAutoIds&&window.KLBAutoIds.has(String(p.id))?'<span class="instant-badge">Мгновенно ⚡</span>':''}${p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:`<span class="placeholder-symbol">${esc(p.symbol||'✦')}</span>`}</div><div class="product-info"><div class="product-card-category">${esc(categoryForSlug(p.catalog_category).name)} · ${esc(catalogSubcategoryName(p.catalog_category,p.catalog_subcategory))}</div><h3>${esc(p.title)}</h3><p>${esc(p.desc||p.description||'Цифровой товар')}</p>${p.seller?`<small class="product-seller">${p.seller==='KLB STORE'?'Магазин KLB STORE':`Продавец: ${esc(p.seller)}`}</small>`:''}<div class="product-rating-line">${reviews?`<span>★ ${rating.toFixed(2)}</span><small>${reviews} отзывов продавца</small>`:'<small>Пока без отзывов</small>'}</div><div class="product-bottom"><span class="price">${Number(p.price||0).toLocaleString('ru-RU')} ₽</span><button class="buy-button" data-product="${esc(p.id)}">Купить</button><button class="heart-button ${f.has(String(p.id))?'is-favorite':''}" data-fav="${esc(p.id)}" aria-label="В избранное">${f.has(String(p.id))?'♥':'♡'}</button></div></div></article>`;
   }).join('');
   empty.hidden=list.length>0;empty.textContent=activeRootCategory?'В этой подкатегории пока нет одобренных объявлений.':'Пока нет одобренных объявлений. Загляни позже.';favCount.textContent=f.size;
   const count=$('#catalogResultCount');if(count)count.textContent=`Найдено товаров: ${list.length}`;
 }
-document.querySelectorAll('[data-root-category]').forEach(btn=>btn.addEventListener('click',()=>{
+renderRootCategories();
+document.getElementById('rootCategoryList').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-root-category]');if(!btn)return;
   activeRootCategory=btn.dataset.rootCategory==='all'?null:btn.dataset.rootCategory;activeSubcategory='all';
-  document.querySelectorAll('[data-root-category]').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('#rootCategoryList [data-root-category]').forEach(b=>b.classList.toggle('active',b===btn));
   setCatalogContext();render();
   document.getElementById('catalog').scrollIntoView({behavior:'smooth',block:'start'});
-}));
-$('#categoryBack').onclick=()=>{activeRootCategory=null;activeSubcategory='all';document.querySelectorAll('[data-root-category]').forEach(b=>b.classList.toggle('active',b.dataset.rootCategory==='all'));setCatalogContext();render();document.getElementById('categories').scrollIntoView({behavior:'smooth',block:'start'})};
+});
+loadCategories();
+$('#categoryBack').onclick=()=>{activeRootCategory=null;activeSubcategory='all';document.querySelectorAll('#rootCategoryList [data-root-category]').forEach(b=>b.classList.toggle('active',b.dataset.rootCategory==='all'));setCatalogContext();render();document.getElementById('categories').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#subcategoryTabs').addEventListener('click',e=>{const btn=e.target.closest('[data-subcategory]');if(!btn)return;activeSubcategory=btn.dataset.subcategory;setCatalogContext();render()});
 search.addEventListener('input',render);sort.addEventListener('change',render);
+document.querySelectorAll('#fMin,#fMax,#fStock,#fAuto').forEach(i=>i.addEventListener('input',render));
+if($('#fReset'))$('#fReset').onclick=()=>{['#fMin','#fMax'].forEach(q=>$(q).value='');$('#fStock').checked=true;$('#fAuto').checked=false;render()};
+if($('#sortTabs'))$('#sortTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;sort.value=b.dataset.sort;document.querySelectorAll('#sortTabs [data-sort]').forEach(x=>x.classList.toggle('on',x===b));render()});
 grid.addEventListener('click', async e => {
   const fav=e.target.closest('[data-fav]');
   if(fav){if(!current){authDialog('signup');notify('Создай аккаунт или войди, чтобы добавлять товары в избранное.');return;}const id=String(fav.dataset.fav),set=favorites();fav.disabled=true;try{if(SB){const added=await SB.toggleFavoriteListing(id);added?set.add(id):set.delete(id)}else{set.has(id)?set.delete(id):set.add(id);setFavs(set)}if(SB)remoteFavoriteIds=new Set(set);render()}catch(error){notify(SB?SB.ruError(error):'Не удалось изменить избранное');fav.disabled=false}return;}
