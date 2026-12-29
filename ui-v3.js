@@ -36,6 +36,9 @@
     const badge = $('#sideChatBadge');
     if (badge && chats) { const n = chats.getAttribute('data-unread'); badge.hidden = !n; badge.textContent = n || ''; }
   }
+  const fc = $('#favoriteCount');
+  function favSync() { if (fc) fc.classList.toggle('zero', !(parseInt(fc.textContent, 10) > 0)); }
+  if (fc) { favSync(); new MutationObserver(favSync).observe(fc, { childList: true, characterData: true, subtree: true }); }
   setInterval(sync, 1500); setTimeout(sync, 600);
 
   // автовыдача: помечаем карточки «Мгновенно» и даём фильтр
@@ -48,6 +51,16 @@
     } catch (e) { /* необязательно */ }
   }
   setTimeout(loadAuto, 1200); setInterval(loadAuto, 120000);
+
+  // на телефоне фильтры сворачиваются под кнопку
+  const flt = $('#filters');
+  if (flt && !$('#filtersToggle')) {
+    const t = document.createElement('button');
+    t.type = 'button'; t.id = 'filtersToggle'; t.className = 'filters-toggle';
+    t.innerHTML = '<span>⚙ Фильтры</span><i>⌄</i>';
+    flt.parentNode.insertBefore(t, flt);
+    t.addEventListener('click', () => { t.classList.toggle('open'); flt.classList.toggle('open'); });
+  }
 
   // подсветка раздела при прокрутке
   const obs = 'IntersectionObserver' in window ? new IntersectionObserver((en) => {

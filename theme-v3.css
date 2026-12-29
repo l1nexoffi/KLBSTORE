@@ -141,3 +141,104 @@ main{max-width:1240px;padding:22px 24px 40px}
 footer{border-top:1px solid var(--line)}
 .catalog-main .product-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 @media(max-width:600px){.catalog-main .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{padding:12px}}
+
+/* =========================================================
+   МОБИЛЬНАЯ ВЕРСИЯ (до 999px) — перекрывает старые правила styles.css / theme-v2.css
+   ========================================================= */
+@media(max-width:999px){
+  html,body{overflow-x:hidden}
+  .topbar{height:60px!important;padding:0 12px!important;gap:6px!important;justify-content:flex-start!important;max-width:none!important}
+  .topbar>.brand.brand-mobile{display:flex!important;flex:0 1 auto;min-width:0;gap:7px}
+  .brand-mobile .brand-mark{width:34px!important;height:34px!important;flex:none}
+  .brand-mobile .brand-name{font-size:15px!important;letter-spacing:.3px!important;white-space:nowrap}
+  .top-actions{margin-left:auto!important;flex:0 0 auto!important;gap:6px!important;display:flex!important;align-items:center}
+  .top-actions .tg-pill,.top-actions .chats-head{display:none!important}
+  .favorite-head,.bell-head{width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;padding:0!important;border-radius:12px!important;font-size:19px!important;line-height:1;display:grid!important;place-items:center;position:relative}
+  .favorite-head[hidden],.bell-head[hidden]{display:none!important}
+  .favorite-head span,.bell-head span{position:absolute!important;right:-3px!important;top:-4px!important;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ff3d7f;color:#fff;font-size:10px!important;font-weight:800;display:grid;place-items:center;transform:none!important}
+  .favorite-head span:empty,.favorite-head span.zero{display:none!important}
+  .balance-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;height:38px!important;min-width:0!important;padding:0 4px 0 10px!important;gap:6px!important;border-radius:12px!important}
+  .balance-head[hidden]{display:none!important}
+  .balance-head span:not(.x){display:none!important}
+  .balance-head b{font-size:13px!important;white-space:nowrap;line-height:1}
+  .balance-head .plus{display:grid!important;place-items:center;width:26px;height:26px;font-size:17px;flex:none}
+  .login-btn{height:38px!important;min-width:38px!important;max-width:none!important;padding:0 14px!important;border-radius:12px!important;font-size:13px!important;overflow:visible!important}
+  /* вошёл: показываем только аватар (баг: правило theme-v2 прятало все span в кнопке) */
+  .login-btn .user-pill{display:flex!important;align-items:center;gap:0}
+  .login-btn .user-pill>span{display:none!important}
+  .login-btn .user-pill>span.user-avatar{display:grid!important;place-items:center;width:30px!important;height:30px!important;font-size:14px!important;font-weight:800;color:#fff}
+  .login-btn:has(.user-pill){padding:0 3px!important;background:rgba(18,24,70,.8)!important;border:1px solid var(--line2)!important;width:auto!important;flex:none}
+  .login-btn .user-pill>span.user-avatar{flex:none}
+
+  main{padding:14px 12px calc(110px + env(safe-area-inset-bottom))!important}
+
+  /* герой компактнее */
+  .hero3{padding:18px 16px 20px!important;border-radius:20px;gap:0;min-height:0}
+  .hero3-art{height:128px!important;margin-bottom:6px}
+  .orbit.o1{width:230px!important;height:78px!important}.orbit.o2{width:180px!important;height:62px!important}
+  .tile.t-main{width:74px!important;height:74px!important;font-size:46px!important;border-radius:18px}
+  .tile.t1,.tile.t2,.tile.t3,.tile.t4{width:36px!important;height:36px!important;font-size:16px!important;border-radius:11px}
+  .gem{transform:scale(.6)}
+  .hero3 h1{font-size:38px!important}
+  .hero3-sub{font-size:17px!important;margin:6px 0 12px!important}
+  .hero3-perks{gap:10px 14px!important;margin-bottom:14px!important}
+  .hero3-perks li{font-size:11px!important;gap:6px}.hero3-perks i{font-size:17px!important}
+  .hero3-btn{width:100%;justify-content:center;padding:13px 16px;font-size:15px}
+
+  /* 4 плашки преимуществ — компактно */
+  .perks3{grid-template-columns:1fr 1fr!important;gap:8px!important;margin:12px 0 4px!important}
+  .perks3>*{padding:10px!important;gap:9px!important;border-radius:14px!important;align-items:center}
+  .p-ico{width:34px!important;height:34px!important;border-radius:10px!important;font-size:17px!important;flex:none}
+  .perks3 b{font-size:12.5px!important;line-height:1.2!important;font-weight:800}
+  .perks3 small{font-size:10.5px!important;line-height:1.25!important}
+
+  .section-title h2,.catalog-header h2{font-size:19px!important}
+  .category-area{padding:16px 0 4px!important}
+  .category{padding:11px!important}
+  .category-copy b{font-size:14px!important}.category-copy small{font-size:11px!important}
+
+  /* каталог: фильтры сворачиваются в одну строку */
+  .catalog-header{flex-wrap:wrap;gap:10px}
+  .catalog-layout{gap:12px}
+  .filters{padding:12px!important;border-radius:16px!important;grid-template-columns:1fr 1fr!important;gap:0 12px!important}
+  .filters h3{margin-bottom:6px!important;font-size:15px!important}
+  .f-group{padding:8px 0!important}.f-group b{font-size:13px!important;margin-bottom:6px!important}
+  .f-row input{height:36px!important;font-size:14px!important}
+  .f-check{font-size:13px!important;margin:4px 0!important}
+  .f-apply{padding:10px!important;font-size:14px}
+  .sort-tabs{flex-wrap:nowrap!important;overflow-x:auto;margin-bottom:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sort-tabs::-webkit-scrollbar{display:none}
+  .sort-tabs button{flex:none;padding:8px 13px!important;font-size:13px!important}
+  .product-card .price{font-size:17px!important}
+  .buy-button{padding:8px 12px!important;font-size:13px!important}
+}
+@media(max-width:440px){
+  .brand-mobile .brand-name{display:none!important}
+}
+@media(max-width:380px){
+  .balance-head b{font-size:12px!important}
+}
+
+/* ---- доводка мобильной версии ---- */
+.category.active{background:linear-gradient(150deg,rgba(124,92,255,.75),rgba(40,30,170,.92) 80%)!important;border-color:#b6a6ff!important}
+.fr-card .fr-new{display:inline-block!important;padding:2px 8px!important;font-size:10px!important;color:#fff!important;border-radius:999px;margin:8px}
+.fr-card b{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:none!important;min-height:2.5em}
+.filters-toggle{display:none}
+@media(max-width:860px){
+  .filters-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line2);border-radius:14px;background:var(--glass);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+  .filters-toggle i{font-style:normal;transition:transform .2s}
+  .filters-toggle.open i{transform:rotate(180deg)}
+  .filters:not(.open){display:none!important}
+}
+@media(max-width:999px){
+  .instant-badge{right:auto!important;left:6px;top:auto!important;bottom:6px;font-size:10px;padding:3px 7px}
+  .product-image .product-store-badge,.product-image .product-label{font-size:9px!important;padding:3px 6px!important}
+  .product-info{padding:10px!important}
+  .product-info h3{font-size:14px!important;line-height:1.25}
+  .product-info p{font-size:12px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .product-card-category,.product-seller,.product-rating-line{font-size:10.5px!important}
+  .product-bottom{display:grid!important;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .product-bottom .price{grid-column:1/-1}
+  .product-bottom .buy-button{width:100%}
+  .product-bottom .heart-button{width:36px;height:36px}
+}
