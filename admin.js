@@ -95,14 +95,14 @@ const toSlug=s=>String(s||'').toLowerCase().split('').map(c=>TR[c]!==undefined?T
 async function renderCategories(editSlug){
  let rows;try{rows=await SB.admin.categories()}catch(e){content.innerHTML='<p class="form-error" style="padding:22px">'+esc(SB.ruError(e))+'<br><small>Похоже, SQL-файл KLB-CATEGORIES.sql ещё не запущен в Supabase.</small></p>';return}
  const cur=editSlug==='__new'?{slug:'',name:'',description:'',mark:'',image_url:'',subs:[['other','Другое']],sort:(rows.length+1)*10,active:true}:rows.find(r=>r.slug===editSlug);
- const subsText=cur?cur.subs.map(s=>s[0]+' | '+s[1]).join('\n'):'';
+ const subsText=cur?cur.subs.filter(s=>s[0]!=='other').map(s=>s[0]===toSlug(s[1])?s[1]:s[1]+' | '+s[0]).join('\n'):'';
  const form=cur?`<form id="catForm" class="panel" style="padding:18px;margin-bottom:16px;display:grid;gap:12px"><h3 style="margin:0">${editSlug==='__new'?'Новая категория':'Изменить: '+esc(cur.name)}</h3>
  <label>Название<input name="name" required maxlength="60" value="${esc(cur.name)}" placeholder="Например: Minecraft"></label>
  <label>Код (латиница, для ссылок)<input name="slug" required pattern="[a-z0-9][a-z0-9\-]{0,39}" value="${esc(cur.slug)}" ${editSlug==='__new'?'':'readonly'} placeholder="minecraft"></label>
  <label>Описание<input name="description" maxlength="200" value="${esc(cur.description)}" placeholder="Ключи, аккаунты, услуги"></label>
  <label>Значок (буква или эмодзи, если нет картинки)<input name="mark" maxlength="4" value="${esc(cur.mark)}" placeholder="M"></label>
  <div><label>Картинка категории<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>${cur.image_url?`<div style="margin-top:8px;display:flex;gap:10px;align-items:center"><img src="${esc(cur.image_url)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="rmimg"> убрать картинку</label></div>`:''}</div>
- <label>Подкатегории (по одной в строке: код | название)<textarea name="subs" rows="6" placeholder="keys | Ключи&#10;accounts | Аккаунты">${esc(subsText)}</textarea></label>
+ <label>Подкатегории — просто названия, по одному в строке (код создастся сам; «Другое» добавится автоматически)<textarea name="subs" rows="6" placeholder="Ключи&#10;Аккаунты&#10;Услуги">${esc(subsText)}</textarea></label>
  <label>Порядок (меньше — выше)<input name="sort" type="number" value="${Number(cur.sort)}"></label>
  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${cur.active?'checked':''}> Показывать на сайте</label>
  <p class="form-error" id="catErr"></p>
@@ -117,7 +117,8 @@ async function renderCategories(editSlug){
  if(editSlug==='__new')f.elements.name.addEventListener('input',()=>{if(!f.elements.slug.dataset.touched)f.elements.slug.value=toSlug(f.elements.name.value)}),f.elements.slug.addEventListener('input',()=>{f.elements.slug.dataset.touched='1'});
  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button[type=submit]'),err=$('#catErr');btn.disabled=true;err.textContent='';
   try{
-   const subs=f.elements.subs.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split('|');const name=(p.length>1?p.slice(1).join('|'):p[0]).trim();const code=(p.length>1?p[0].trim().toLowerCase():toSlug(name))||toSlug(name);return [code,name]}).filter(x=>x[0]&&x[1]);
+   const isCode=t=>/^[a-z0-9_-]+$/.test(t);const used=new Set();
+   const subs=f.elements.subs.value.split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const p=l.split('|').map(x=>x.trim());let name=p[0],code='';if(p.length>1){if(isCode(p[0])&&!isCode(p[1])){code=p[0];name=p[1]}else{name=p[0];code=p[1].toLowerCase()}}name=name.trim();code=(code&&isCode(code)?code:toSlug(name))||('sub-'+(i+1));let c=code,n=2;while(used.has(c))c=code+'-'+n++;used.add(c);return [c,name]}).filter(x=>x[1]&&x[1].toLowerCase()!=='другое');
    let image=cur.image_url||'';if(f.elements.rmimg&&f.elements.rmimg.checked)image='';
    const file=f.elements.image.files[0];if(file){if(file.size>5*1024*1024)throw new Error('Картинка больше 5 МБ');image=await SB.uploadImage(file)}
    await SB.admin.saveCategory({slug:f.elements.slug.value.trim().toLowerCase(),name:f.elements.name.value.trim(),description:f.elements.description.value.trim(),mark:f.elements.mark.value.trim(),image_url:image,subs,sort:f.elements.sort.value,active:f.elements.active.checked});
