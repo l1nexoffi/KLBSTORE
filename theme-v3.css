@@ -242,3 +242,203 @@ footer{border-top:1px solid var(--line)}
   .product-bottom .buy-button{width:100%}
   .product-bottom .heart-button{width:36px;height:36px}
 }
+
+/* =========================================================
+   ИСПРАВЛЕНИЯ ШАПКИ НА КОМПЬЮТЕРЕ (кошелёк, «Чаты», счётчик «0»)
+   ========================================================= */
+.balance-head{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;white-space:nowrap}
+.balance-head b{line-height:1}
+.balance-head .plus{flex:none}
+.favorite-head span.zero,.favorite-head span:empty{display:none!important}
+@media(min-width:1000px){
+  .top-actions .chats-head{display:none!important}           /* «Чаты» есть в боковом меню */
+  .top-actions .bell-head{order:3}.top-actions .favorite-head{order:2}.top-actions .balance-head{order:4}.top-actions #loginBtn{order:5}
+  .top-actions .tg-pill{order:1}
+  .login-btn{display:inline-flex;align-items:center;gap:8px}
+  .login-btn .user-pill{display:flex!important;align-items:center;gap:8px}
+  .login-btn .user-pill>span{display:inline-flex!important}
+  .login-btn:has(.user-pill){background:rgba(18,24,70,.75)!important;border:1px solid var(--line2)!important;padding:0 14px 0 6px!important}
+}
+
+/* =========================================================
+   СТРАНИЦЫ НА КОМПЬЮТЕРЕ: Чаты, Сделки, Кошелёк, Профиль
+   ========================================================= */
+#pageView{display:none}
+@media(min-width:1000px){
+  body.pv-on main,body.pv-on footer{display:none!important}
+  body.pv-on #pageView{display:block;max-width:1500px;padding:22px 24px 40px}
+  .pv-title{margin:0 0 16px}.pv-title h1{margin:0;font-size:30px;font-weight:900}.pv-title p{margin:4px 0 0;color:var(--muted)}
+  .pv-title.with-ico{display:flex;align-items:center;gap:14px}.pv-ico{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#4d8bff,#5b3df5);font-size:30px}
+  .pv-banner{display:flex;align-items:center;gap:16px;min-height:112px;padding:18px 24px;margin-bottom:14px;border:1px solid var(--line2);border-radius:22px;background:radial-gradient(500px 200px at 85% 50%,rgba(98,120,255,.45),transparent 70%),linear-gradient(120deg,#0d1240,#1a1270 60%,#160d55);overflow:hidden}
+  .pv-b-ico{font-size:44px}.pv-banner h1{margin:0;font-size:32px;font-weight:900}.pv-banner p{margin:4px 0 0;color:#b9c2ff}
+  .pv-b-note{margin-left:auto;display:grid;gap:3px;padding:14px 22px;border:1px solid var(--line2);border-radius:16px;background:rgba(10,14,50,.6)}.pv-b-note b{font-size:15px}.pv-b-note span{font-size:12px;color:#aeb8ee}
+
+  .pv-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border:1px solid var(--line2);border-radius:14px;background:rgba(18,24,70,.7);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  .pv-btn.primary{background:var(--grad);border-color:transparent;box-shadow:0 8px 22px rgba(109,77,255,.5)}
+
+  /* вкладки */
+  .pv-tabs{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .pv-tabs button{display:flex;align-items:center;gap:8px;padding:11px 18px;border:1px solid var(--line2);border-radius:14px;background:rgba(18,24,70,.6);color:#cdd5ff;font:inherit;font-weight:800;cursor:pointer}
+  .pv-tabs button i{font-style:normal;min-width:24px;padding:1px 7px;border-radius:10px;background:rgba(255,255,255,.12);font-size:12px;text-align:center}
+  .pv-tabs button.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(109,77,255,.45)}
+  .pv-tabs button.warn:not(.on){border-color:rgba(255,80,110,.5);color:#ff9bb0}
+
+  /* две колонки */
+  .pv-split{display:grid;grid-template-columns:minmax(340px,470px) 1fr;gap:16px;height:calc(100vh - 290px);min-height:520px}
+  body:not(.pv-deals) #pageView[data-kind=chats] .pv-split{height:calc(100vh - 230px)}
+  .pv-list{overflow-y:auto;padding:4px 4px 4px 0;display:flex;flex-direction:column;gap:8px}
+  .pv-list .deal-list,.pv-list .funpay-chat-list{display:flex!important;flex-direction:column;gap:8px;padding:0;margin:0;max-height:none}
+  .pv-list h2{display:none}
+  .pv-list .chat-list-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(14,19,62,.7);color:#fff;text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+  .pv-list .chat-list-item:hover{border-color:var(--line2)}
+  .pv-list .chat-list-item.on{background:linear-gradient(135deg,rgba(124,92,255,.5),rgba(60,50,200,.4));border-color:#a08cff;box-shadow:0 0 22px rgba(109,77,255,.3)}
+  .pv-list .chat-list-item[hidden]{display:none!important}
+  .pv-list .pk-ava,.pv-list .pk-avatar{flex:none;width:48px;height:48px;border-radius:50%}
+  .pv-list .chat-list-main{display:grid;gap:3px;min-width:0;flex:1}
+  .pv-list .pk-row{display:flex;justify-content:space-between;gap:8px}.pv-list .pk-row b{font-size:15px}.pv-list .pk-row time{color:var(--muted);font-size:12px}
+  .pv-list .chat-last-message{color:#b3bcec;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-list .pk-order{color:var(--muted);font-size:11.5px}
+  .pv-list .pv-unread{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#5b6cff;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center}
+  .pk-deal,.pk-deal-r{display:none}
+  /* сделки: другая строка списка */
+  #pageView[data-kind=deals] .chat-list-item .pk-ava,#pageView[data-kind=deals] .chat-list-item .pk-avatar{border-radius:14px}
+  #pageView[data-kind=deals] .chat-list-item .chat-list-main{display:none}
+  #pageView[data-kind=deals] .pk-deal{display:grid;gap:3px;flex:1;min-width:0}
+  #pageView[data-kind=deals] .pk-deal b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk-deal small{color:var(--muted)}
+  #pageView[data-kind=deals] .pk-deal-r{display:grid;justify-items:end;gap:4px}
+  .pk-deal-r time{color:var(--muted);font-size:12px}.pk-deal-r strong{font-size:15px}
+  #pageView[data-kind=deals] .pv-unread{position:absolute;right:10px;top:10px}
+
+  .st{display:inline-flex;align-items:center;padding:3px 10px;border-radius:10px;font-size:12px;font-style:normal;font-weight:800;white-space:nowrap}
+  .st-live{background:rgba(61,220,132,.16);color:#5df0a0;border:1px solid rgba(61,220,132,.4)}
+  .st-wait{background:rgba(255,196,61,.14);color:#ffd166;border:1px solid rgba(255,196,61,.4)}
+  .st-done{background:rgba(77,139,255,.18);color:#8db4ff;border:1px solid rgba(77,139,255,.45)}
+  .st-off{background:rgba(255,255,255,.08);color:#b8c0f0;border:1px solid rgba(255,255,255,.2)}
+  .st-bad{background:rgba(255,61,127,.15);color:#ff8fb2;border:1px solid rgba(255,61,127,.45)}
+
+  /* правая панель с чатом */
+  .pv-pane{min-width:0;min-height:0;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(170deg,rgba(24,28,88,.8),rgba(9,12,40,.92));overflow:hidden;display:flex;flex-direction:column}
+  .pv-empty{margin:auto;display:grid;justify-items:center;gap:6px;color:var(--muted)}.pv-empty span{font-size:44px}.pv-empty b{color:#fff;font-size:18px}
+  .pv-pane>h2,.pv-pane>.modal-x{display:none}
+  .pv-pane .funpay-chat-shell{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:16px 18px;overflow-y:auto;background:none;border:0;box-shadow:none;max-width:none;width:auto;margin:0}
+  .pv-pane .funpay-chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+  .pv-pane .funpay-chat-head h3{margin:2px 0;font-size:20px}.pv-pane .funpay-chat-head small{color:var(--muted)}
+  .pv-pane .funpay-chat-price{font-size:22px;font-weight:900}
+  .pv-pane .chat-participant-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .pv-pane .chat-participant-actions .secondary-action{padding:8px 14px;font-size:13px}
+  .pv-pane .chat-order-summary{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--line2);border-radius:14px;background:rgba(124,92,255,.12)}
+  .pv-pane .chat-order-summary span{color:#9fc0ff;font-size:13px;font-weight:700}.pv-pane .chat-order-summary small{color:var(--muted)}
+  .pv-pane .primary-action,.pv-pane .secondary-action{padding:11px 18px;border-radius:12px;font-weight:800}
+  .pv-pane .modal-lead{margin:0;color:#b3bcec;font-size:13px}
+  .pv-pane .chat-toolbar{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:700}
+  .pv-pane .chat-messages{flex:1 0 260px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:none;padding:10px 4px;background:none;border:0}
+  .pv-pane .chat-message{max-width:68%;align-self:flex-start;padding:10px 14px;border-radius:16px 16px 16px 4px;background:rgba(40,48,120,.7);border:1px solid var(--line)}
+  .pv-pane .chat-message small{display:block;margin-top:4px;color:#97a2d8;font-size:11px}
+  .pv-pane .chat-message-own{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#6a4dff,#4b3df0);border-color:transparent}
+  .pv-pane .chat-send-form{position:sticky;bottom:-16px;display:flex;gap:10px;align-items:flex-end;padding:12px 0 6px;background:linear-gradient(0deg,#0b0f36 70%,transparent)}
+  .pv-pane .chat-send-form textarea{flex:1;min-height:48px;max-height:120px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:rgba(8,12,40,.85);color:#fff;font:inherit;resize:none}
+  .pv-pane .chat-send-form .primary-action{padding:0 22px;height:48px}
+  .pv-pane #backToChats{display:none}
+  .pv-pane .cancel-deal-box{margin-top:6px}
+  /* шапка сделки и этапы */
+  .dl-head{display:flex;align-items:center;gap:16px;padding-bottom:6px}
+  .dl-ico{display:grid;place-items:center;width:84px;height:84px;border-radius:18px;background:linear-gradient(135deg,#3b2fc0,#141a5e);font-size:38px;border:1px solid var(--line2)}
+  .dl-t{display:grid;gap:3px;flex:1}.dl-t span{color:var(--muted);font-size:13px}.dl-t h3{margin:0;font-size:24px}.dl-t b{font-size:28px;font-weight:900}
+  .dl-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:14px 10px;margin:6px 0;border:1px solid var(--line);border-radius:16px;background:rgba(8,12,44,.55)}
+  .dl-step{position:relative;display:grid;justify-items:center;gap:6px;text-align:center}
+  .dl-step i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--line2);font-style:normal;font-weight:800;color:#9aa5d6;z-index:1}
+  .dl-step b{font-size:13px;color:#aab4ea}.dl-step small{color:var(--muted);font-size:11px}
+  .dl-step:not(:last-child)::after{content:"";position:absolute;top:17px;left:calc(50% + 20px);width:calc(100% - 40px);height:2px;background:rgba(255,255,255,.12)}
+  .dl-step.done i{background:#6a4dff;border-color:#a08cff;color:#fff}.dl-step.done::after{background:#6a4dff!important}
+  .dl-step.now i{background:linear-gradient(135deg,#7b5cff,#4b3df0);border-color:#c5b8ff;color:#fff;box-shadow:0 0 16px rgba(123,92,255,.7)}.dl-step.now b{color:#fff}
+  .dl-steps.off{opacity:.55}
+  /* если в сделке есть шапка — обычную шапку чата прячем */
+  #pageView[data-kind=deals] .funpay-chat-head,#pageView[data-kind=deals] .chat-order-summary{display:none}
+
+  /* ---------- кошелёк ---------- */
+  .wl-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+  .wl-card{padding:18px;border:1px solid var(--line2);border-radius:20px;background:var(--glass)}
+  .wl-card h3{margin:0 0 4px;font-size:17px}.wl-card>small{color:var(--muted)}
+  .wl-hero{grid-column:1;display:flex;align-items:center;gap:26px;min-height:230px;padding:26px 30px;border:1px solid var(--line2);border-radius:22px;background:radial-gradient(420px 220px at 15% 50%,rgba(109,77,255,.55),transparent 70%),linear-gradient(135deg,#101650,#1d1380)}
+  .wl-art{position:relative;flex:none;width:170px;height:150px}.wl-art b{position:absolute;inset:18px 0 0;display:grid;place-items:center;border-radius:26px;background:linear-gradient(145deg,#2a2f9a,#0c1040);border:2px solid rgba(150,140,255,.6);font-size:64px;box-shadow:0 0 40px rgba(109,77,255,.6)}.wl-art i{position:absolute;left:14px;top:-4px;z-index:2;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ffcf5a,#ff9a2e);color:#5a3200;font-style:normal;font-weight:900;font-size:24px;transform:rotate(-12deg)}
+  .wl-main{display:grid;gap:6px}.wl-main>span{color:#c9d1ff}.wl-main strong{font-size:52px;font-weight:900;line-height:1.05}
+  .wl-sub{display:flex;flex-wrap:wrap;gap:8px}.wl-sub em{font-style:normal;padding:5px 11px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px;color:#d5dbff}.wl-sub b{color:#fff}
+  .wl-btns{display:flex;gap:12px;margin-top:8px}
+  .wl-quick{grid-column:2;grid-row:1}
+  .wl-q{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .wl-q button{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(20,26,80,.7);color:#fff;font:inherit;font-weight:700;text-align:left;cursor:pointer}.wl-q button:hover{border-color:#8b73ff}
+  .wl-q i{font-style:normal;font-size:26px}
+  .wl-topup{grid-column:1}.wl-ops{grid-column:2;grid-row:2 / span 2}.wl-out{grid-column:1}.wl-safe{grid-column:2}
+  .wl-methods{display:grid;gap:10px;margin-top:12px}
+  .wl-methods button{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(20,26,80,.7);color:#fff;font:inherit;text-align:left;cursor:pointer}
+  .wl-methods button.on,.wl-methods button:hover{border-color:#a08cff;background:rgba(109,77,255,.25)}
+  .wl-methods i{grid-row:1/3;font-style:normal;font-size:30px}.wl-methods b{font-size:15px}.wl-methods small{color:var(--muted)}
+  .wl-ops-h{display:flex;justify-content:space-between;align-items:center}.wl-ops-h a{color:#7fa8ff;font-weight:700;text-decoration:none;font-size:14px}
+  .wl-ops-list{display:grid;gap:4px;margin-top:10px}
+  .wl-op{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line)}.wl-op:last-child{border:0}
+  .wl-op>div{flex:1;display:grid}.wl-op small{color:var(--muted)}
+  .wl-op i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-style:normal;font-weight:900;font-size:20px}
+  .wl-op i.plus{background:rgba(61,220,132,.2);color:#5df0a0}.wl-op i.minus{background:rgba(154,125,255,.22);color:#b9a6ff}
+  .wl-op strong.plus{color:#5df0a0}.wl-op strong.minus{color:#ff8fb2}
+  .wl-safe ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}.wl-safe li{padding-left:28px;position:relative;color:#cdd5ff;font-size:14px}.wl-safe li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:rgba(61,220,132,.2);color:#5df0a0;display:grid;place-items:center;font-size:12px;font-weight:900}
+
+  /* ---------- профиль ---------- */
+  .pr-wrap .funpay-profile-shell{max-width:none;padding:0;background:none;border:0;box-shadow:none;display:grid;gap:14px}
+  .pk-profile>.pk-user{display:flex;align-items:center;gap:22px;min-height:190px;padding:26px 30px;border:1px solid var(--line2);border-radius:24px;background:radial-gradient(500px 240px at 88% 40%,rgba(120,100,255,.5),transparent 70%),linear-gradient(120deg,#0e1348,#1d1380 65%,#2a17a8)}
+  .pk-profile .pk-uinfo{display:grid;gap:6px}.pk-profile .pk-uinfo h3{margin:0;font-size:38px;font-weight:900}
+  .pk-profile .pk-ava-big,.pk-profile .pk-user .pk-ava{width:120px;height:120px;font-size:52px;border:4px solid rgba(160,140,255,.8);box-shadow:0 0 30px rgba(109,77,255,.6)}
+  .pk-profile .pk-pills{display:flex;gap:10px;flex-wrap:wrap}
+  .pk-profile .pk-pills button{padding:10px 20px;border:1px solid var(--line2);border-radius:14px;background:rgba(18,24,70,.6);color:#cdd5ff;font:inherit;font-weight:800;cursor:pointer}.pk-profile .pk-pills button.on{background:var(--grad);border-color:transparent;color:#fff}
+  .pr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+  .pr-col{display:grid;gap:16px}
+  .pr-card{padding:18px 20px;border:1px solid var(--line2);border-radius:20px;background:var(--glass)}
+  .pr-card h3{margin:0 0 12px;font-size:17px}
+  .pr-card .modal-form,.pr-card form{display:grid;gap:10px;margin:0 0 12px}
+  .pr-card label{display:grid;gap:6px;color:var(--muted);font-size:13px}
+  .pr-card input,.pr-card textarea{padding:11px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(8,12,40,.8);color:#fff;font:inherit}
+  .pr-card .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}
+  .pr-card .profile-stats>div{display:grid;place-items:center;gap:4px;padding:16px 8px;border:1px solid var(--line);border-radius:14px;background:rgba(20,26,80,.7);text-align:center}.pr-card .profile-stats b{font-size:22px}.pr-card .profile-stats span{color:var(--muted);font-size:12px}
+  .pr-card .profile-details{display:grid;gap:8px}.pr-card .profile-details p{margin:0;color:#cdd5ff}
+  .pr-wallet{background:radial-gradient(360px 160px at 90% 40%,rgba(120,100,255,.45),transparent 70%),linear-gradient(135deg,#101650,#1d1380)}
+  .pr-wallet .pk-wallet{display:flex;align-items:center;gap:14px;width:100%;padding:8px 4px;border:0;background:none;color:#fff;font:inherit;cursor:pointer;text-align:left}
+  .pr-wallet .pk-wallet b{font-size:40px;font-weight:900}.pr-wallet .pk-wallet i{margin-left:auto;font-style:normal;font-size:28px}
+  .pr-card .profile-promo-card,.pr-card .partner-profile-card{border:0;background:none;padding:0;margin:0}
+  .pr-rev .review-list{display:grid;gap:10px}.pr-rev .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+}
+
+@media(min-width:1000px){
+  main{max-width:1560px!important;margin:0!important}
+  .login-btn .user-avatar{display:grid!important;place-items:center;width:30px;height:30px;border-radius:50%;flex:none}
+  /* чат справа: верх прокручивается, переписка и ввод всегда на виду */
+  .pv-pane .funpay-chat-shell{overflow:hidden!important;padding:14px 18px 10px!important}
+  .pv-pane .pv-top{flex:0 1 auto;max-height:46%;overflow-y:auto;display:grid;gap:10px;align-content:start;padding-right:4px}
+  .pv-pane .chat-toolbar{flex:none}
+  .pv-pane .chat-messages{flex:1 1 0!important;min-height:120px!important}
+  .pv-pane .chat-send-form{position:static!important;flex:none;padding:10px 0 4px;background:none}
+  .pv-pane .cancel-deal-box{flex:none;display:flex;align-items:center;gap:14px;padding:10px 12px;border:1px solid rgba(255,80,100,.35);border-radius:14px;background:rgba(255,60,90,.08);margin:4px 0 0}
+  .pv-pane .cancel-deal-box small{color:#ffb3c0;font-size:12px;line-height:1.35}
+  .pv-pane .cancel-deal-box .danger-action{flex:none;width:auto;padding:11px 20px}
+  .pv-pane .funpay-chat-head{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0 0 10px!important}
+  .pv-pane .funpay-chat-head .overline{display:none}
+  .pv-pane .chat-order-summary b{display:none}
+  .pv-pane .primary-action,.pv-pane .secondary-action,.pv-pane .danger-action{width:auto;justify-self:start}
+  .pv-pane .text-btn,.pr-card .text-btn,.pr-wrap .text-btn{background:rgba(18,24,70,.7)!important;border:1px solid var(--line2)!important;color:#cdd5ff!important;border-radius:10px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+  .pv-pane .chat-participant-actions{display:flex;align-items:center;gap:8px}
+  #pageView[data-kind=deals] .pv-unread{left:50px;right:auto;top:8px;min-width:20px;height:20px}
+  .pr-wallet .pk-wallet b{color:#fff!important}
+  .pr-card .secondary-action,.pr-card .primary-action{width:auto;justify-self:start}
+  .pk-profile>.pk-user{flex-wrap:wrap}
+}
+@media(min-width:1000px){
+  .pv-pane .pv-top{max-height:62%!important}
+  .pv-split{height:calc(100vh - 262px)!important}
+  #pageView[data-kind=chats] .pv-split{height:calc(100vh - 222px)!important}
+  .pv-banner{min-height:92px;padding:12px 24px}
+  .dl-ico{width:64px;height:64px;font-size:30px}.dl-t h3{font-size:22px}.dl-t b{font-size:24px}
+  .dl-steps{padding:10px}
+  .pv-pane .chat-messages{min-height:150px!important}
+}
+@media(min-width:1000px){
+  body.pv-on #pageView{max-width:none!important}
+  .login-btn .user-pill>span.user-avatar{display:inline-flex!important;align-items:center;justify-content:center;width:30px;height:30px;padding:0;line-height:1;font-size:14px;font-weight:800;text-indent:0}
+}
